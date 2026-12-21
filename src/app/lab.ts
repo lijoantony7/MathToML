@@ -1,9 +1,11 @@
+import { PolynomialSession } from './polynomial-session';
 import { Dataset, points, presets, validate, rateLimit } from '../engine/dataset';
 import { computed, Injectable, signal } from '@angular/core';
 import { initial, trace, State } from '../engine/regression';
 @Injectable({ providedIn: 'root' })
 export class Lab {
   readonly dataset = signal<Dataset>(points);
+  readonly poly = new PolynomialSession(this.dataset);
   readonly name = signal(presets[0].name);
   readonly limit = computed(() => rateLimit(this.dataset()));
   readonly sample = computed(() => this.dataset()[Math.min(3, this.dataset().length - 1)]);
@@ -11,6 +13,7 @@ export class Lab {
     validate(data);
     this.dataset.set(data.map(({ x, y }) => ({ x, y })));
     this.name.set(name);
+    this.poly.reset();
     this.reset();
   }
   readonly start = signal(initial);
@@ -46,6 +49,7 @@ export class Lab {
     this.line.set(4);
   }
   example() {
+    this.poly.choose(0);
     this.apply(points, presets[0].name);
     this.train();
   }

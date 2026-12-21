@@ -1,10 +1,11 @@
+import { PolyDebugger } from './poly-debugger';
 import { PythonRunner, lines, program } from './python';
 import { Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Lab } from './lab';
 import { format } from '../engine/dataset';
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, PolyDebugger],
   providers: [PythonRunner],
   styles: [
     `
@@ -68,146 +69,150 @@ import { format } from '../engine/dataset';
     `,
   ],
   template: ` @let h = lab.active(); @let i = lab.line();
-    <main class="dark studio">
-      <div class="row">
-        <h1>{{ lab.history().length ? 'Inspect' : 'Preview' }} step {{ h.after.step }}</h1>
-        @if (lab.history().length > 1) {
-          <select
-            aria-label="Training step"
-            #step
-            [disabled]="python.busy()"
-            (change)="lab.selected.set(+step.value)"
-          >
-            @for (record of lab.history(); track record.after.step) {
-              <option [value]="$index" [selected]="lab.selected() === $index">
-                Step {{ record.after.step }}
-              </option>
-            }
-          </select>
-        }
-        <button [disabled]="i === 0" (click)="lab.line.set(i - 1)">Previous line</button>
-        <button [disabled]="i === 5" (click)="lab.line.set(i + 1)">Next line</button>
-        <a class="btn" routerLink="/playground">Back to graph</a>
-      </div>
-      <section class="split debug">
-        <article class="panel editor">
-          <div class="row"><b>regression.py</b><small>PYTHON / TRACE</small></div>
-          @for (code of lines; track code) {
-            <button [attr.aria-pressed]="i === $index" (click)="lab.line.set($index)">
-              {{ $index + 1 }} {{ code }}
-            </button>
-          }
-          <div class="check">
-            <div class="row">
-              @if (python.busy()) {
-                <button (click)="python.stop()">Stop Python</button>
-              } @else {
-                <button class="btn" (click)="python.run(h)">Run Python</button>
+    @if (lab.poly.degree()) {
+      <poly-debugger />
+    } @else {
+      <main class="dark studio">
+        <div class="row">
+          <h1>{{ lab.history().length ? 'Inspect' : 'Preview' }} step {{ h.after.step }}</h1>
+          @if (lab.history().length > 1) {
+            <select
+              aria-label="Training step"
+              #step
+              [disabled]="python.busy()"
+              (change)="lab.selected.set(+step.value)"
+            >
+              @for (record of lab.history(); track record.after.step) {
+                <option [value]="$index" [selected]="lab.selected() === $index">
+                  Step {{ record.after.step }}
+                </option>
               }
-              <small>Pyodide · Local worker</small>
+            </select>
+          }
+          <button [disabled]="i === 0" (click)="lab.line.set(i - 1)">Previous line</button>
+          <button [disabled]="i === 5" (click)="lab.line.set(i + 1)">Next line</button>
+          <a class="btn" routerLink="/playground">Back to graph</a>
+        </div>
+        <section class="split debug">
+          <article class="panel editor">
+            <div class="row"><b>regression.py</b><small>PYTHON / TRACE</small></div>
+            @for (code of lines; track code) {
+              <button [attr.aria-pressed]="i === $index" (click)="lab.line.set($index)">
+                {{ $index + 1 }} {{ code }}
+              </button>
+            }
+            <div class="check">
+              <div class="row">
+                @if (python.busy()) {
+                  <button (click)="python.stop()">Stop Python</button>
+                } @else {
+                  <button class="btn" (click)="python.run(h)">Run Python</button>
+                }
+                <small>Pyodide · Local worker</small>
+              </div>
+              <p role="status">
+                {{ python.message() }}
+                @if (python.result(); as result) {
+                  @if (result.step === h) {
+                    {{ matches() ? 'All five values match' : 'Results differ' }} · Step
+                    {{ h.after.step }}
+                  }
+                }
+              </p>
+              @if (!python.result() && !python.busy()) {
+                <p class="note">First run loads about 13 MB. Your data stays in this browser.</p>
+              }
+              <details>
+                <summary>Full Python script</summary>
+                <pre>{{ source() }}</pre>
+              </details>
             </div>
-            <p role="status">
-              {{ python.message() }}
+          </article>
+          <article class="panel" aria-live="polite">
+            <small>LINE {{ i + 1 }} / RATE {{ fmt(h.rate) }}</small>
+            <h2>{{ details()[i][0] }}</h2>
+            <code>{{ details()[i][1] }}</code>
+            <p>{{ details()[i][2] }}</p>
+            <div class="check">
               @if (python.result(); as result) {
                 @if (result.step === h) {
-                  {{ matches() ? 'All five values match' : 'Results differ' }} · Step
-                  {{ h.after.step }}
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Value</th>
+                        <th>TypeScript</th>
+                        <th>Python</th>
+                        <th>Check</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of result.rows; track row.label) {
+                        <tr>
+                          <td>{{ row.label }}</td>
+                          <td>{{ fmt(row.expected) }}</td>
+                          <td>{{ fmt(row.actual) }}</td>
+                          <td [class]="row.match ? 'teal' : 'gold'">
+                            {{ row.match ? 'Match' : 'Diff ' + row.delta.toExponential(2) }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                  <p class="note">
+                    Tolerance = 10⁻¹⁰ × max(1, |TypeScript value|). Checked before rounding.
+                  </p>
                 }
               }
-            </p>
-            @if (!python.result() && !python.busy()) {
-              <p class="note">First run loads about 13 MB. Your data stays in this browser.</p>
-            }
-            <details>
-              <summary>Full Python script</summary>
-              <pre>{{ source() }}</pre>
-            </details>
-          </div>
-        </article>
-        <article class="panel" aria-live="polite">
-          <small>LINE {{ i + 1 }} / RATE {{ fmt(h.rate) }}</small>
-          <h2>{{ details()[i][0] }}</h2>
-          <code>{{ details()[i][1] }}</code>
-          <p>{{ details()[i][2] }}</p>
-          <div class="check">
-            @if (python.result(); as result) {
-              @if (result.step === h) {
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Value</th>
-                      <th>TypeScript</th>
-                      <th>Python</th>
-                      <th>Check</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (row of result.rows; track row.label) {
-                      <tr>
-                        <td>{{ row.label }}</td>
-                        <td>{{ fmt(row.expected) }}</td>
-                        <td>{{ fmt(row.actual) }}</td>
-                        <td [class]="row.match ? 'teal' : 'gold'">
-                          {{ row.match ? 'Match' : 'Diff ' + row.delta.toExponential(2) }}
-                        </td>
-                      </tr>
+            </div>
+          </article>
+          <article class="panel scroll">
+            <small>GRADIENT INPUTS / BEFORE STEP {{ h.after.step }}</small>
+            <table>
+              <tbody>
+                @for (r of rows(); track r.name) {
+                  <tr>
+                    <th>{{ r.name }}</th>
+                    @for (v of r.values; track $index) {
+                      <td>{{ fmt(v) }}</td>
                     }
-                  </tbody>
-                </table>
-                <p class="note">
-                  Tolerance = 10⁻¹⁰ × max(1, |TypeScript value|). Checked before rounding.
-                </p>
-              }
-            }
-          </div>
-        </article>
-        <article class="panel scroll">
-          <small>GRADIENT INPUTS / BEFORE STEP {{ h.after.step }}</small>
-          <table>
-            <tbody>
-              @for (r of rows(); track r.name) {
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </article>
+          <article class="panel">
+            <small>WATCH / FULL STEP {{ h.after.step }}</small>
+            <table>
+              <thead>
                 <tr>
-                  <th>{{ r.name }}</th>
-                  @for (v of r.values; track $index) {
-                    <td>{{ fmt(v) }}</td>
-                  }
+                  <th>Variable</th>
+                  <th>Before</th>
+                  <th>After</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-        </article>
-        <article class="panel">
-          <small>WATCH / FULL STEP {{ h.after.step }}</small>
-          <table>
-            <thead>
-              <tr>
-                <th>Variable</th>
-                <th>Before</th>
-                <th>After</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (r of watch(); track r.name) {
-                <tr>
-                  <th>{{ r.name }}</th>
-                  <td>{{ fmt(r.from) }}</td>
-                  <td class="teal">{{ fmt(r.to) }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </article>
-      </section>
-      <p class="note">
-        The trace uses TypeScript. Run Python to verify the full step independently. Values are
-        rounded for display.
-        {{
-          lab.history().length
-            ? 'Select another step in the graph history.'
-            : 'Previewing an update does not train the model.'
-        }}
-      </p>
-    </main>`,
+              </thead>
+              <tbody>
+                @for (r of watch(); track r.name) {
+                  <tr>
+                    <th>{{ r.name }}</th>
+                    <td>{{ fmt(r.from) }}</td>
+                    <td class="teal">{{ fmt(r.to) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </article>
+        </section>
+        <p class="note">
+          The trace uses TypeScript. Run Python to verify the full step independently. Values are
+          rounded for display.
+          {{
+            lab.history().length
+              ? 'Select another step in the graph history.'
+              : 'Previewing an update does not train the model.'
+          }}
+        </p>
+      </main>
+    }`,
 })
 export class DebuggerView {
   lab = inject(Lab);

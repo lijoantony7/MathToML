@@ -42,6 +42,17 @@ function axis(values: number[]) {
         />
       }
     }
+    @if (baseline(); as line) {
+      <line
+        x1="78"
+        x2="458"
+        [attr.y1]="y(line(horizontal().lo))"
+        [attr.y2]="y(line(horizontal().hi))"
+        stroke="#c9adff"
+        stroke-width="2.5"
+        stroke-dasharray="8 5"
+      />
+    }
     <polyline
       [attr.points]="path()"
       fill="none"
@@ -64,6 +75,7 @@ function axis(values: number[]) {
   </svg>`,
 })
 export class Graph {
+  readonly baseline = input<((x: number) => number) | undefined>();
   readonly curve = input<((x: number) => number) | undefined>();
   readonly samples = computed(() => {
     const a = this.horizontal(),
@@ -86,6 +98,7 @@ export class Graph {
     axis([
       ...this.data().map((p) => p.y),
       ...this.samples(),
+      ...this.data().map((p) => this.baseline()?.(p.x) ?? p.y),
       ...this.data().map((p) => this.predict(p.x)),
     ]),
   );

@@ -1,3 +1,5 @@
+import { PolynomialStep } from '../engine/polynomial';
+import { polyProgram, expectedPoly } from './poly-python';
 import { Injectable, OnDestroy, signal } from '@angular/core';
 import { trace } from '../engine/regression';
 type Trace = ReturnType<typeof trace>;
@@ -23,11 +25,21 @@ export function program(h: Trace) {
     'result',
   ].join('\n');
 }
-export function compare(h: Trace, values: number[]) {
-  const labels = ['Weight gradient', 'Bias gradient', 'Weight', 'Bias', 'MSE'];
-  if (!Array.isArray(values) || values.length !== 5 || !values.every(Number.isFinite))
+export function compare(h: Trace | PolynomialStep, values: number[]) {
+  const { labels, values: references } =
+    'weights' in h
+      ? expectedPoly(h)
+      : {
+          labels: ['Weight gradient', 'Bias gradient', 'Weight', 'Bias', 'MSE'],
+          values: [h.dw, h.db, h.after.w, h.after.b, h.loss],
+        };
+  if (
+    !Array.isArray(values) ||
+    values.length !== references.length ||
+    !values.every(Number.isFinite)
+  )
     throw Error('Invalid Python output');
-  return [h.dw, h.db, h.after.w, h.after.b, h.loss].map((expected, i) => {
+  return references.map((expected, i) => {
     const actual = values[i],
       delta = Math.abs(actual - expected);
     return {
@@ -45,8 +57,11 @@ export class PythonRunner implements OnDestroy {
   private timer?: ReturnType<typeof setTimeout>;
   readonly busy = signal(false);
   readonly message = signal('');
-  readonly result = signal<{ step: Trace; rows: ReturnType<typeof compare> } | null>(null);
-  run(h: Trace) {
+  readonly result = signal<{
+    step: Trace | PolynomialStep;
+    rows: ReturnType<typeof compare>;
+  } | null>(null);
+  run(h: Trace | PolynomialStep) {
     if (this.busy()) return;
     this.result.set(null);
     this.busy.set(true);
@@ -77,7 +92,7 @@ export class PythonRunner implements OnDestroy {
         () => this.stop('Python timed out. Retry when the connection is ready.'),
         60000,
       );
-      worker.postMessage(program(h));
+      worker.postMessage('weights' in h ? polyProgram(h) : program(h));
     } catch {
       fail();
     }

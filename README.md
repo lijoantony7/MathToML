@@ -42,13 +42,22 @@ Use 2–500 rows, two comma-separated numeric columns, an optional x,y header an
 
 Preview changes, then choose **Apply dataset** to start from zero and clear the old training history. **Cancel** keeps the current experiment. **Reset experiment** keeps the applied data. Loading the lesson example restores the original five points. Reloading the page clears the session.
 
-To reduce divergence, the learning rate is capped at min(0.14, 0.98 / (1 + mean(x²))). Large inputs may still train slowly. Choose **Degree 1**, **Degree 2** or **Degree 3** for a least-squares preview. A degree d requires at least d + 1 distinct, sufficiently separated inputs. With the quadratic preset, degree 1 gives MSE 78 and degree 2 fits to floating-point precision. Choose **Train line** to resume your linear training history. The debugger still follows the linear training session.
+In **Train line**, the learning rate is capped at min(0.14, 0.98 / (1 + mean(x²))). Large inputs may still train slowly. Choose **Degree 1**, **Degree 2** or **Degree 3** for a least-squares preview. A degree d requires at least d + 1 distinct, sufficiently separated inputs. With the quadratic preset, degree 1 gives MSE 78 and degree 2 fits to floating-point precision. Choose **Train line** to resume your linear training history. The debugger follows the selected model.
+
+## Explore polynomial regression
+
+1. Load **Quadratic curve**, choose **Degree 2** and select row 6. The feature table transforms x = 5 into [5, 25]. The intercept is separate. The fitted prediction is 2 + 0 × 5 + 1 × 25 = 27.
+2. Change the quadratic coefficient to 0.5. Compare the new curve and training MSE against the best straight line. The overlay uses the same data. It does not represent a held-out test.
+3. Select **Inspect maths** and choose a row and coefficient. Follow the seven calculation stages. **Apply step** updates all coefficients simultaneously. **Undo** reverses a training step. Manual changes, a new dataset or a new degree start a new polynomial history.
+4. Select **Run Python** to check predictions, gradients, proposed coefficients and losses. Python independently fits the straight line and computes the optimal degree-specific error by projecting targets onto an orthonormal basis. The current weights are inputs to the step check.
+
+Fitting uses a scaled orthogonal basis. The controls show ordinary powers of x when conversion is accurate. For ill-conditioned inputs, the table, graph, step inspector and Python use z = 2(x − min(x)) / (max(x) − min(x)) − 1. The preview shows the conversion. The polynomial learning rate is 0.5 divided by the mean squared length of the feature vectors, including the bias term. This conservative rate can be slow when feature scales differ.
 
 ## Verify a step in Python
 
-In Debugger, choose a recorded step or preview the first one. Expand **Full Python script** to see the exact inputs and six operations. **Run Python** loads Pyodide in a local module worker on demand (about 13 MB before compression). The app serves these files from the installed npm package. No Python installation, CDN or API key is needed. Stop terminates the worker. Leaving Debugger also frees the runtime.
+In **Train line** mode, open Debugger and choose a recorded step or preview the first one. Expand **Full Python script** to see the exact inputs and six operations. **Run Python** loads Pyodide in a local module worker on demand (about 13 MB before compression). The app serves these files from the installed npm package. No Python installation, CDN or API key is needed. Stop terminates the worker. Leaving Debugger also frees the runtime.
 
-The table compares both gradients, updated weight and bias, and post-update MSE. The tolerance is 1e-10 times the larger of one and the absolute TypeScript reference value. Running the bundled script leaves the model unchanged. Selecting a line explains the calculation without pausing Python.
+The linear training table compares both gradients, updated weight and bias, and post-update MSE. The tolerance is 1e-10 times the larger of one and the absolute TypeScript reference value. Running the bundled script leaves the model unchanged. Selecting a line explains the calculation without pausing Python.
 
 ## Roadmap
 

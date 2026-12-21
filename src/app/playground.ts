@@ -1,7 +1,7 @@
-import { Degree, fit } from '../engine/polynomial';
+import { PolynomialView } from './polynomial-view';
 import { DatasetManager } from './dataset-manager';
 import { format } from '../engine/dataset';
-import { Component, inject, computed, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Graph } from './graph';
@@ -30,7 +30,7 @@ import { mse } from '../engine/regression';
       }
     `,
   ],
-  imports: [DatasetManager, Graph, RouterLink, DecimalPipe],
+  imports: [PolynomialView, DatasetManager, Graph, RouterLink, DecimalPipe],
   template: ` @let s = lab.state();
     <main class="dark studio">
       <div class="row">
@@ -48,45 +48,17 @@ import { mse } from '../engine/regression';
       <dataset-manager />
       <div class="row switch" role="group" aria-label="Regression mode">
         <small>MODEL</small>
-        <button [attr.aria-pressed]="degree() === 0" (click)="degree.set(0)">Train line</button>
+        <button [attr.aria-pressed]="degree() === 0" (click)="lab.poly.choose(0)">
+          Train line
+        </button>
         @for (d of degrees; track d) {
-          <button [attr.aria-pressed]="degree() === d" (click)="degree.set(d)">
+          <button [attr.aria-pressed]="degree() === d" (click)="lab.poly.choose(d)">
             Degree {{ d }}
           </button>
         }
       </div>
       @if (degree()) {
-        <section class="split">
-          @if (preview(); as model) {
-            <article class="panel">
-              <div class="row">
-                <small>LEAST SQUARES</small><span>● Actual</span
-                ><span class="teal">━ Fitted model</span><span class="gold">┊ Error</span>
-              </div>
-              <lab-graph [data]="lab.dataset()" [state]="s" [curve]="model.predict" />
-            </article>
-          } @else {
-            <article class="panel" role="alert">
-              Choose a lower degree or provide at least {{ degree() + 1 }} distinct, well-separated
-              x values.
-            </article>
-          }
-          <article class="panel" aria-live="polite">
-            <small>DEGREE {{ degree() }} / FIT PREVIEW</small>
-            <h2>{{ names[degree()] }}</h2>
-            @if (preview(); as model) {
-              <p>Training MSE</p>
-              <div class="metric">
-                {{ model.loss > 0 && model.loss < 1e-12 ? '≈ 0' : fmt(model.loss) }}
-              </div>
-              <p>{{ hints[degree()] }}</p>
-            }
-            <p class="note">
-              Try Manage data → Quadratic curve. Changing degree fits the same points instantly.
-              Return to Train line to resume your saved steps.
-            </p>
-          </article>
-        </section>
+        <polynomial-view />
       } @else {
         <section class="split">
           <article class="panel">
@@ -172,18 +144,7 @@ import { mse } from '../engine/regression';
 export class Playground {
   lab = inject(Lab);
   readonly degrees = [1, 2, 3] as const;
-  readonly degree = signal<0 | Degree>(0);
-  readonly names = ['', 'Linear', 'Quadratic', 'Cubic'];
-  readonly hints = [
-    '',
-    'The model fits a straight line.',
-    'Adding x² allows one bend.',
-    'Adding x³ allows the curve to change direction twice.',
-  ];
-  readonly preview = computed(() => {
-    const d = this.degree();
-    return d ? fit(this.lab.dataset(), d) : null;
-  });
+  readonly degree = this.lab.poly.degree;
   loss = mse;
   fmt = format;
   min = Math.min;
