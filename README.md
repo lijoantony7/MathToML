@@ -72,3 +72,11 @@ In Playground choose **Multiple inputs**. The synthetic delivery data follows mi
 Choose **Zero weights**, then **Inspect maths**. Select a coefficient to trace its gradient, run Python to check the current predictions and proposed update, and apply or undo a step. Best fit uses least squares on scaled columns and returns coefficients in the original units. Training uses the original features and a conservative automatic rate, so very different input scales can slow learning. The chart shows training data only.
 
 Paste plain comma-separated data with a header, 2–6 numeric input columns, and the numeric target last. Use distinct names beginning with letters, up to 24 characters. Include at least as many rows as columns and at most 500 rows. Values must be within ±1,000,000. Constant or linearly dependent input columns prevent a unique fit. Applying valid data replaces only the multiple-input experiment.
+
+## Lesson 02 · Feature scaling
+
+Choose **Learn → 02 · Feature scaling → Compare six deliveries**. A journey measured in kilometres or metres introduces the connection between units and weights. In **Multiple inputs**, choose Original, Min–max normalisation or Z-score standardisation. The original measurements and target stay unchanged. Switching scales converts both the fitted equation and edit history, so predictions agree up to floating-point precision.
+
+For each feature, min–max uses (x − minimum) / range. Z-score uses (x − mean) / population standard deviation. The bias column stays at 1. Inspect maths shows the selected observation and the Python check recomputes each transformation from raw values.
+
+**Compare training from zero** runs three independent experiments for 0–100 updates. The same automatic rate rule adapts to each input matrix, so the numerical rates can differ. The comparison reports training error only. In a project with held-out data, fit scaling statistics on the training rows and reuse those statistics for new examples.

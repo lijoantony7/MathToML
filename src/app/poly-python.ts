@@ -69,24 +69,45 @@ export function expectedPoly(m: PolynomialStep) {
 }
 
 import { MultipleStep } from '../engine/multiple';
-export const multipleStages = ['F = [[1] + row for row in X]', ...stages.slice(1)];
+export function multipleStages(mode: MultipleStep['basisInfo']['mode']) {
+  const build =
+    mode === 'Original'
+      ? 'F = [[1] + row for row in X]'
+      : [
+          'cols = list(zip(*X))',
+          ...(mode === 'Min–max'
+            ? ['offset = [min(c) for c in cols]', 'scale = [max(c)-min(c) for c in cols]']
+            : [
+                'offset = [min(c)+sum(v-min(c) for v in c)/n for c in cols]',
+                'def std(c,mu):',
+                '    size = max(abs(v-mu) for v in c)',
+                '    return size*(sum(((v-mu)/size)**2 for v in c)/n)**0.5',
+                'scale = [std(c,mu) for c,mu in zip(cols,offset)]',
+              ]),
+          'F = [[1]+[(v-o)/s for v,o,s in zip(row,offset,scale)] for row in X]',
+        ].join('\n');
+  return [build, ...stages.slice(1)];
+}
 export function multipleProgram(m: MultipleStep) {
   return [
     'import json',
-    'X = ' + JSON.stringify(m.rows.map((r) => r.values.slice(1))),
+    'X = ' + JSON.stringify(m.original.map((r) => r.values.slice(1))),
     'y = ' + JSON.stringify(m.rows.map((r) => r.y)),
     'w = ' + JSON.stringify(m.weights),
     'n = len(X)',
     'dot = lambda a,b: sum(u*v for u,v in zip(a,b))',
-    multipleStages[0],
+    multipleStages(m.basisInfo.mode)[0],
     'rate = 0.5 / (sum(dot(r,r) for r in F) / n)',
-    ...multipleStages.slice(1),
-    'result = json.dumps([loss,next_loss] + grad + updated + pred)',
+    ...stages.slice(1),
+    'result = json.dumps([loss,next_loss] + grad + updated + pred' +
+      (m.basisInfo.mode === 'Original' ? '' : ' + offset + scale') +
+      ')',
     'print(result)',
     'result',
   ].join('\n');
 }
 export function expectedMultiple(m: MultipleStep) {
+  const extra = m.basisInfo.mode !== 'Original';
   const terms = m.weights.map((_, i) => (i ? 'w' + i : 'b'));
   return {
     labels: [
@@ -95,7 +116,17 @@ export function expectedMultiple(m: MultipleStep) {
       ...terms.map((t) => 'Gradient ' + t),
       ...terms.map((t) => 'Next ' + t),
       ...m.rows.map((_, i) => 'Prediction ' + (i + 1)),
+      ...(extra
+        ? ['Offset ', 'Scale '].flatMap((prefix) => terms.slice(1).map((t) => prefix + t))
+        : []),
     ],
-    values: [m.loss, m.nextLoss, ...m.gradient, ...m.after, ...m.rows.map((r) => r.prediction)],
+    values: [
+      m.loss,
+      m.nextLoss,
+      ...m.gradient,
+      ...m.after,
+      ...m.rows.map((r) => r.prediction),
+      ...(extra ? [...m.basisInfo.offset.slice(1), ...m.basisInfo.divisor.slice(1)] : []),
+    ],
   };
 }

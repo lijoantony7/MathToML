@@ -1,9 +1,83 @@
 @let m = s.model(); @let d = s.data(); @let row = m.rows[s.selected()]; @let axis = scale();
 <div class="row">
   <small>EXAMPLES</small><button (click)="s.load(delivery)">Delivery time</button
-  ><button (click)="s.load(sample)">Shopping basket</button>
+  ><button (click)="s.load(sample)">Shopping basket</button
+  ><button (click)="s.load(units)">Metres and stops</button>
   <a class="btn" routerLink="/debugger">Inspect maths →</a>
 </div>
+<article class="panel scaling">
+  <div class="row" role="group" aria-label="Feature scaling">
+    <small>FEATURE SCALING</small>
+    @for (mode of s.modes; track mode) {
+      <button [attr.aria-pressed]="s.mode() === mode" (click)="s.choose(mode)">{{ mode }}</button>
+    }
+    <a routerLink="/learn/scaling">How does it work?</a>
+  </div>
+  @if (s.warning()) {
+    <p role="alert">{{ s.warning() }}</p>
+  }
+  @if (s.mode() !== 'Original') {
+    <p>
+      Row {{ s.selected() + 1 }} ·
+      {{
+        s.mode() === 'Min–max'
+          ? 'Subtract the minimum, then divide by the range.'
+          : 'Subtract the mean, then divide by the population standard deviation.'
+      }}
+      The target stays in its original units.
+    </p>
+    @for (name of s.raw().terms.slice(1); track name; let i = $index) {
+      <div>
+        <code
+          >{{ name }} · ({{ fmt(s.raw().rows[s.selected()].values[i + 1]) }} − ({{
+            fmt(s.basis().offset[i + 1])
+          }})) ÷ {{ fmt(s.basis().divisor[i + 1]) }} ≈ {{ fmt(row.values[i + 1]) }}</code
+        >
+      </div>
+    }
+  }
+  <p>
+    Switching scales converts the weights and bias to keep your predictions. Training can then
+    follow a different path.
+  </p>
+  <details [open]="s.expanded()" #comparison (toggle)="s.expanded.set(comparison.open)">
+    <summary>Compare training from zero</summary>
+    @if (s.expanded()) {
+      <p>
+        All three runs use the same observations and start with zero weights and bias. Each uses the
+        same rule to choose a safe rate for its inputs. This comparison leaves your model untouched.
+      </p>
+      <label
+        >Training steps · {{ s.steps()
+        }}<input
+          aria-label="Training steps"
+          type="range"
+          min="0"
+          max="100"
+          [value]="s.steps()"
+          #steps
+          (input)="s.steps.set(steps.valueAsNumber)"
+      /></label>
+      <div class="compare" aria-live="polite">
+        @for (run of s.comparison(); track run.mode) {
+          <div>
+            <small>{{ run.mode }}</small><b class="teal">MSE {{ fmt(run.loss) }}</b>
+            <progress
+              [attr.aria-label]="run.mode + ' remaining loss'"
+              [value]="run.loss"
+              [max]="run.start || 1"
+            ></progress>
+            <span>Rate {{ fmt(run.rate) }}</span>
+          </div>
+        }
+      </div>
+      <p>
+        Each bar shows the fraction of the starting MSE ({{ fmt(s.comparison()[0].start) }}) still
+        left. Shorter is better.
+      </p>
+    }
+  </details>
+</article>
 <section class="split">
   <article class="panel">
     <div class="row">

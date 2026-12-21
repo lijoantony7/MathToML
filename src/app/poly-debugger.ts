@@ -27,6 +27,7 @@ import { format } from '../engine/dataset';
         overflow-wrap: anywhere;
       }
       select {
+        max-width: 100%;
         background: #304753;
         color: white;
         border-radius: 6px;
@@ -52,7 +53,7 @@ export class PolyDebugger {
   poly = this.multi ? this.lab.multi : this.lab.poly;
   python = inject(PythonRunner);
   fmt = format;
-  stages = this.multi ? multipleStages : stages;
+  stages = this.multi ? multipleStages(this.lab.multi.mode()) : stages;
   line = signal(0);
   term = signal(1);
   titles = [

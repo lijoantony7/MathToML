@@ -1,6 +1,8 @@
 <main>
   <div class="row">
-    <small>LESSON 01 / PREDICTIONS</small><small>{{ index() + 1 }} OF {{ pages.length }}</small>
+    <small>LESSON 01 / PREDICTIONS</small>
+    <a routerLink="/learn/scaling" class="lesson-link">02 · Feature scaling →</a
+    ><small>{{ index() + 1 }} OF {{ pages.length }}</small>
   </div>
   <div class="steps" role="group" aria-label="Lesson steps">
     @for (p of pages; track p.name; let i = $index) {

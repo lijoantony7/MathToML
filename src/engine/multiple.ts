@@ -79,4 +79,7 @@ export function multipleStep(data: ReturnType<typeof parseMultiple>, weights: nu
   });
   return { multiple: true as const, ...batchStep(rows, weights) };
 }
-export type MultipleStep = ReturnType<typeof multipleStep>;
+export type MultipleStep = ReturnType<typeof multipleStep> & {
+  basisInfo: import('./scaling').Transform;
+  original: ReturnType<typeof parseMultiple>['rows'];
+};

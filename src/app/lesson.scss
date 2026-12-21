@@ -180,3 +180,9 @@ summary {
     scroll-margin-bottom: calc(85px + env(safe-area-inset-bottom));
   }
 }
+.lesson-link {
+  font-size: 14px;
+  color: #006958;
+  font-weight: bold;
+  padding: 6px 0;
+}

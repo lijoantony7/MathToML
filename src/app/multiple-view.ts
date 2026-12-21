@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { format } from '../engine/dataset';
+import { units } from '../engine/scaling';
 import { delivery } from '../engine/multiple';
 import { Lab } from './lab';
 @Component({
@@ -9,6 +10,42 @@ import { Lab } from './lab';
   templateUrl: './multiple-view.html',
   styles: [
     `
+      .scaling {
+        margin-top: 16px;
+      }
+      .scaling button[aria-pressed='true'] {
+        background: #d5fa83;
+        color: #112e30;
+      }
+      .scaling summary {
+        padding: 8px 0;
+      }
+      .scaling a {
+        text-decoration: underline;
+      }
+      .scaling label {
+        margin: 10px 0;
+      }
+      .scaling progress {
+        accent-color: #64e4cc;
+        width: 100%;
+        height: 14px;
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+        gap: 14px;
+      }
+      .compare div {
+        padding: 14px;
+        background: #10191f;
+        border-radius: 8px;
+      }
+      .compare b {
+        display: block;
+        font: 600 19px monospace;
+        margin: 6px 0;
+      }
       svg {
         display: block;
         width: 100%;
@@ -61,6 +98,7 @@ export class MultipleView {
   s = inject(Lab).multi;
   fmt = format;
   delivery = delivery;
+  units = units;
   sample = `books,pens,bags,total
 1,2,1,14
 2,1,0,9

@@ -57,7 +57,14 @@
                   Each power produces one feature. The first 1 multiplies the bias.
                 </p>
               } @else {
-                <p>Each input comes from a separate column. The leading 1 multiplies the bias.</p>
+                <p>{{ m.basisInfo.mode }} inputs. The leading 1 multiplies the bias.</p>
+                @if (m.basisInfo.mode !== 'Original' && j > 0) {
+                  <p>
+                    {{ poly.terms()[j] }} = ({{ fmt(m.original[poly.selected()].values[j]) }} − ({{
+                      fmt(m.basisInfo.offset[j])
+                    }})) ÷ {{ fmt(m.basisInfo.divisor[j]) }} ≈ {{ fmt(r.values[j]) }}
+                  </p>
+                }
               }
               <code>{{ poly.terms().join(', ') }} → {{ r.values.map(fmt).join(', ') }}</code>
             }
