@@ -104,3 +104,11 @@ Choose **Learn → 05 · Regularisation**. Guess whether parcel stickers affect 
 The solver minimises MSE / 2 + λ × (α × sum of absolute weights + (1 − α) × sum of squared weights / 2). The bias is unpenalised. Ridge uses α = 0, Lasso uses α = 1, and Elastic Net lets you adjust the mix. At λ = 0 all four use the ordinary least-squares fit. With the default λ = 1, Lasso changes the standardised weights from [4, 3, 1] to [3, 2, 0]. At λ = 4 it predicts the mean of 19 minutes for every trip.
 
 Under **Playground → Multiple inputs → Compare regularisation**, the same controls use a standardised copy of the active dataset. This comparison leaves the active model and undo history intact. Only training scores are available here. The existing input validator requires a full-rank dataset. If coordinate descent fails to settle in 3,000 passes, the panel warns instead of presenting that fit as complete.
+
+## Lesson 06 · Cross-validation and hyperparameter tuning
+
+Choose **Learn → 06 · Cross-validation**. Start with five folds and Ridge. Guess which of the eight penalty strengths will perform best on average. Switch rounds to see which rows were held out. Reveal the average scores, then refit the winning setting on all 20 simulated practice deliveries before scoring five separate test rows. Replays reuse the test data and are for practice only.
+
+The lab uses a reproducible shuffle. Each row is held out exactly once. Each round learns its means, standard deviations and coefficients from training rows alone. The lowest unweighted mean of the fold MSEs wins, with ties going to the first penalty in increasing order. Elastic Net uses an equal mix of L1 and L2. The selection is limited to the displayed grid and the chosen algorithm.
+
+**Playground → Multiple inputs → Tune a penalty** evaluates the active data without changing its weights or history. Keep a separate test set outside this comparison. The training subset in each fold needs enough independent observations to fit the ordinary baseline. Shuffled folds assume independent examples. For repeated subjects or time series, use group-aware or chronological splits instead.

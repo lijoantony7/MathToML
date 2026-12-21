@@ -39,6 +39,10 @@ export function parseMultiple(text: string) {
     const y = values.pop()!;
     return { values: [1, ...values], y };
   });
+  return fitRows(names, rows);
+}
+export function fitRows(names: string[], rows: { values: number[]; y: number }[]) {
+  if (rows.length < names.length) throw Error('Too few training rows for this many inputs.');
   const columns = names.map((_, j) => rows.map((r) => r.values[j]));
   const shifts = columns.map((c, j) => (j ? Math.min(...c) : 0));
   const scales = columns.map((c, j) => Math.max(...c) - shifts[j] || 1);

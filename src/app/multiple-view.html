@@ -178,6 +178,16 @@
       <penalty-lab [source]="s.raw()" />
     }
   </details>
+  <details #tune (toggle)="showTuning.set(tune.open)">
+    <summary>Tune a penalty</summary>
+    @if (showTuning()) {
+      <p>
+        This comparison uses shuffled folds for independent observations. Every round fits its own
+        scaler. Your current weights stay unchanged.
+      </p>
+      <tuning-lab [source]="s.raw()" />
+    }
+  </details>
 </article>
 <article class="panel">
   <details>

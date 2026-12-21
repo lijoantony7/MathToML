@@ -1,3 +1,4 @@
+import { TuningLab } from './tuning-lab';
 import { PenaltyLab } from './penalty-lab';
 import { MetricPanel } from './metric-panel';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -8,7 +9,7 @@ import { delivery } from '../engine/multiple';
 import { Lab } from './lab';
 @Component({
   selector: 'multiple-view',
-  imports: [PenaltyLab, MetricPanel, RouterLink],
+  imports: [TuningLab, PenaltyLab, MetricPanel, RouterLink],
   templateUrl: './multiple-view.html',
   styles: [
     `
@@ -97,6 +98,7 @@ import { Lab } from './lab';
   ],
 })
 export class MultipleView {
+  showTuning = signal(false);
   showPenalties = signal(false);
   s = inject(Lab).multi;
   fmt = format;

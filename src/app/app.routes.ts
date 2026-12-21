@@ -1,3 +1,4 @@
+import { TuningLesson } from './tuning-lesson';
 import { RegularisationLesson } from './regularisation-lesson';
 import { MetricsLesson } from './metrics-lesson';
 import { Holdout } from './holdout';
@@ -13,6 +14,7 @@ export const routes: Routes = [
   { path: 'learn/testing', component: Holdout },
   { path: 'learn/metrics', component: MetricsLesson },
   { path: 'learn/regularisation', component: RegularisationLesson },
+  { path: 'learn/tuning', component: TuningLesson },
   { path: 'playground', component: Playground },
   { path: 'debugger', component: DebuggerView },
   { path: '**', redirectTo: 'home' },

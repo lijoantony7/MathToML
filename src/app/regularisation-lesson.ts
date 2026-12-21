@@ -183,6 +183,7 @@ import { deliveries } from '../engine/regularisation';
         </article>
       }
     </div>
+    <a routerLink="/learn/tuning">Next · Cross-validation →</a>
   </main>`,
 })
 export class RegularisationLesson {
