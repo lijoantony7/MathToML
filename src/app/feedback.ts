@@ -1,10 +1,14 @@
-import { Component, Injectable, inject, signal } from '@angular/core';
+import { Component, Injectable, inject, signal, viewChild, ElementRef } from '@angular/core';
+import { Subject } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { stories } from './course/catalog';
 
 @Injectable({ providedIn: 'root' })
 export class Feedback {
   enabled = signal(false);
+  readonly requestDialog = new Subject<void>();
+  readonly savedLessons = signal<readonly string[]>([]);
   count(page: string, kind: 'open' | 'finish') {
     if (this.enabled()) void this.send({ page, kind });
   }
@@ -71,12 +75,15 @@ export class CountChoice {
         <h2 id="feedback-title">Quick feedback</h2>
         <button class="plain" (click)="box.close()">Close</button>
       </div>
+      @if (lessonTitle()) {
+        <p class="lesson-name">{{ lessonTitle() }}</p>
+      }
       @if (status() === 'done') {
         <p role="status">Thanks! Your feedback was saved.</p>
       } @else {
         <form #form (submit)="$event.preventDefault(); submit(form)">
           <fieldset [disabled]="status() === 'busy'">
-            <legend>How easy was this page to follow?</legend>
+            <legend>How easy was this {{ lessonTitle() ? 'lesson' : 'page' }} to follow?</legend>
             @for (item of choices; track item[0]) {
               <label
                 ><input type="radio" name="clarity" [value]="item[0]" required />{{
@@ -130,6 +137,11 @@ export class CountChoice {
       margin: 0;
       font-size: 21px;
     }
+    .lesson-name {
+      font-size: 16px;
+      font-weight: 650;
+      color: #006958;
+    }
     fieldset {
       border: none;
       margin: 1rem 0;
@@ -173,6 +185,13 @@ export class CountChoice {
 export class FeedbackBox {
   service = inject(Feedback);
   router = inject(Router);
+  lessonTitle = signal('');
+  private dialog = viewChild.required<ElementRef<HTMLDialogElement>>('box');
+  constructor() {
+    this.service.requestDialog
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.open(this.dialog().nativeElement));
+  }
   choices = [
     ['clear', 'Easy to follow'],
     ['partly', 'I understood some of it'],
@@ -189,6 +208,7 @@ export class FeedbackBox {
         stories.find((s) => path === '/learn/story/' + s.id)?.id ??
         (['/home', '/learn', '/playground', '/debugger'].includes(path) ? path.slice(1) : 'lab');
     }
+    this.lessonTitle.set(stories.find((story) => story.id === this.page)?.title ?? '');
     box.showModal();
   }
   async submit(form: HTMLFormElement) {
@@ -201,6 +221,11 @@ export class FeedbackBox {
       clarity: String(data.get('clarity')),
       obstacle: String(data.get('obstacle')),
     });
+    if (saved && this.lessonTitle()) {
+      this.service.savedLessons.update((ids) =>
+        ids.includes(this.page) ? ids : [...ids, this.page],
+      );
+    }
     this.status.set(saved ? 'done' : 'error');
   }
 }

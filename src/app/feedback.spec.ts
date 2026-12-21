@@ -53,3 +53,19 @@ it('sends only structured choices, handles a static fallback and allows retry', 
     obstacle: 'skip',
   });
 });
+it('lets a learner finish without opening feedback or sending counts', async () => {
+  TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+  const feedback = TestBed.inject(Feedback);
+  const send = vi.spyOn(feedback, 'send').mockResolvedValue(true);
+  const open = vi.spyOn(feedback.requestDialog, 'next');
+  const harness = await RouterTestingHarness.create();
+  const story = await harness.navigateByUrl('/learn/story/ai', StoryPage);
+  expect(harness.routeNativeElement?.querySelector('.lesson-review')).toBeNull();
+  story.step.set(2);
+  harness.detectChanges();
+  expect(harness.routeNativeElement?.querySelector('.lesson-review button')).toBeTruthy();
+  story.finish();
+  expect(story.progress.state().places['ai'].done).toBe(true);
+  expect(open).not.toHaveBeenCalled();
+  expect(send).not.toHaveBeenCalled();
+});

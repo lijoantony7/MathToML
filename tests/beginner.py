@@ -54,7 +54,9 @@ def exercise(browser, url, width, lesson, choice, obstacle, events):
     if lesson == "graph":
         expect(page.locator("svg circle")).to_have_count(1)
     activate(".footer button.primary")
-    activate("app-feedback > button")
+    title = page.locator("main h1").inner_text()
+    activate(".lesson-review button" if width != 320 else "app-feedback > button")
+    expect(page.locator("dialog .lesson-name")).to_have_text(title)
     if width == 320:
         activate("dialog button.primary")
         assert page.locator("dialog form").evaluate("f => !f.checkValidity()")
@@ -69,6 +71,7 @@ def exercise(browser, url, width, lesson, choice, obstacle, events):
     activate("dialog button.primary")
     page.wait_for_selector("dialog [role=status]")
     activate("dialog button.plain")
+    expect(page.locator(".lesson-review [role=status]")).to_be_visible()
     activate('a:text-matches("Finish lesson")')
     page.wait_for_url(lambda u: not u.endswith("/" + lesson))
     activate('nav a[href="#/learn"]')
