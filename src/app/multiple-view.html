@@ -1,0 +1,241 @@
+@let m = s.model(); @let d = s.data(); @let row = m.rows[s.selected()]; @let axis = scale();
+<div class="row">
+  <small>EXAMPLES</small><button (click)="s.load(delivery)">Delivery time</button
+  ><button (click)="s.load(sample)">Shopping basket</button
+  ><button (click)="s.load(units)">Metres and stops</button>
+  <a class="btn" routerLink="/debugger">Inspect maths →</a>
+</div>
+<article class="panel scaling">
+  <div class="row" role="group" aria-label="Feature scaling">
+    <small>FEATURE SCALING</small>
+    @for (mode of s.modes; track mode) {
+      <button [attr.aria-pressed]="s.mode() === mode" (click)="s.choose(mode)">{{ mode }}</button>
+    }
+    <a routerLink="/learn/scaling">How does it work?</a>
+  </div>
+  @if (s.warning()) {
+    <p role="alert">{{ s.warning() }}</p>
+  }
+  @if (s.mode() !== 'Original') {
+    <p>
+      Row {{ s.selected() + 1 }} ·
+      {{
+        s.mode() === 'Min–max'
+          ? 'Subtract the minimum, then divide by the range.'
+          : 'Subtract the mean, then divide by the population standard deviation.'
+      }}
+      The target stays in its original units.
+    </p>
+    @for (name of s.raw().terms.slice(1); track name; let i = $index) {
+      <div>
+        <code
+          >{{ name }} · ({{ fmt(s.raw().rows[s.selected()].values[i + 1]) }} − ({{
+            fmt(s.basis().offset[i + 1])
+          }})) ÷ {{ fmt(s.basis().divisor[i + 1]) }} ≈ {{ fmt(row.values[i + 1]) }}</code
+        >
+      </div>
+    }
+  }
+  <p>
+    Switching scales converts the weights and bias to keep your predictions. Training can then
+    follow a different path.
+  </p>
+  <details [open]="s.expanded()" #comparison (toggle)="s.expanded.set(comparison.open)">
+    <summary>Compare training from zero</summary>
+    @if (s.expanded()) {
+      <p>
+        All three runs use the same observations and start with zero weights and bias. Each uses the
+        same rule to choose a safe rate for its inputs. This comparison leaves your model untouched.
+      </p>
+      <label
+        >Training steps · {{ s.steps()
+        }}<input
+          aria-label="Training steps"
+          type="range"
+          min="0"
+          max="100"
+          [value]="s.steps()"
+          #steps
+          (input)="s.steps.set(steps.valueAsNumber)"
+      /></label>
+      <div class="compare" aria-live="polite">
+        @for (run of s.comparison(); track run.mode) {
+          <div>
+            <small>{{ run.mode }}</small><b class="teal">MSE {{ fmt(run.loss) }}</b>
+            <progress
+              [attr.aria-label]="run.mode + ' remaining loss'"
+              [value]="run.loss"
+              [max]="run.start || 1"
+            ></progress>
+            <span>Rate {{ fmt(run.rate) }}</span>
+          </div>
+        }
+      </div>
+      <p>
+        Each bar shows the fraction of the starting MSE ({{ fmt(s.comparison()[0].start) }}) still
+        left. Shorter is better.
+      </p>
+    }
+  </details>
+</article>
+<section class="split">
+  <article class="panel">
+    <div class="row">
+      <small>ACTUAL VS PREDICTED · {{ d.target }}</small
+      ><b class="teal">MSE {{ fmt(m.loss) }}</b>
+    </div>
+    <svg
+      viewBox="0 0 340 296"
+      role="img"
+      aria-label="Predicted versus actual targets. Points on the diagonal have zero error."
+    >
+      <path d="M60 20V250H290" fill="none" stroke="#67808e" />
+      <path d="M60 250L290 20" stroke="#64e4cc" stroke-dasharray="6 4" />
+      <text x="175" y="291" text-anchor="middle">Actual</text>
+      <text transform="translate(15 135)rotate(-90)" text-anchor="middle">Predicted</text>
+      <text x="60" y="268" text-anchor="middle">{{ fmt(axis.lo) }}</text>
+      <text x="290" y="268" text-anchor="middle">{{ fmt(axis.hi) }}</text>
+      @for (r of m.rows; track $index) {
+        <circle
+          [attr.cx]="60 + axis.pos(r.y)"
+          [attr.cy]="250 - axis.pos(r.prediction)"
+          r="5"
+          fill="#64e4cc"
+          (click)="s.selected.set($index)"
+        >
+          <title>Row {{ $index + 1 }}</title>
+        </circle>
+      }
+      <circle
+        [attr.cx]="60 + axis.pos(row.y)"
+        [attr.cy]="250 - axis.pos(row.prediction)"
+        r="9"
+        stroke="#ffc386"
+        stroke-width="2"
+        fill="none"
+      />
+    </svg>
+    <p>The diagonal marks exact predictions. Points above it are overestimates.</p>
+    <p class="gold">
+      Row {{ s.selected() + 1 }} · Actual {{ fmt(row.y) }} · Error {{ fmt(row.error) }}
+    </p>
+    <code
+      >{{ d.target }} ≈ {{ fmt(m.weights[0]) }}
+      @for (v of row.values.slice(1); track $index; let i = $index) {
+        + ({{ fmt(m.weights[i + 1]) }} × {{ fmt(v) }})
+      }
+      = {{ fmt(row.prediction) }}</code
+    >
+  </article>
+  <article class="panel">
+    <small>BIAS &amp; WEIGHTS</small>
+    @for (w of m.weights; track $index; let j = $index) {
+      <label
+        ><div class="row">
+          <b>{{ s.labels[j] }} · {{ j ? d.terms[j] : 'Bias' }}</b>
+          <input
+            type="number"
+            step="any"
+            #num
+            [attr.aria-label]="s.labels[j]"
+            [value]="+fmt(w)"
+            (change)="s.change(j, num.valueAsNumber); num.value = fmt(s.model().weights[j])"
+          />
+        </div>
+        <input
+          type="range"
+          [attr.aria-label]="'Adjust ' + s.labels[j]"
+          [min]="-bound(j)"
+          [max]="bound(j)"
+          step="any"
+          [value]="w"
+          #slider
+          (input)="s.change(j, slider.valueAsNumber)"
+      /></label>
+    }
+    <p>
+      Hold the other inputs fixed. One extra unit of {{ d.terms[1] }} changes {{ d.target }} by
+      {{ fmt(m.weights[1]) }}.
+    </p>
+    <div class="row">
+      <button class="btn" (click)="s.train()">Train one step</button
+      ><button (click)="s.undo()" [disabled]="!s.edits().length">Undo</button>
+      <button (click)="s.zero()">Zero weights</button><button (click)="s.reset()">Best fit</button>
+    </div>
+    <p>Next MSE {{ fmt(m.nextLoss) }} · Rate {{ fmt(m.rate) }}</p>
+  </article>
+</section>
+<metric-panel [rows]="m.rows" />
+<article class="panel" style="margin-bottom: 16px">
+  <details #penalties (toggle)="showPenalties.set(penalties.open)">
+    <summary>Compare regularisation</summary>
+    @if (showPenalties()) {
+      <p>
+        This separate comparison uses the original dataset with standardised inputs. It leaves your
+        current weights and history unchanged. Training errors alone cannot tell you which penalty
+        will predict new examples best.
+      </p>
+      <penalty-lab [source]="s.raw()" />
+    }
+  </details>
+  <details #tune (toggle)="showTuning.set(tune.open)">
+    <summary>Tune a penalty</summary>
+    @if (showTuning()) {
+      <p>
+        This comparison uses shuffled folds for independent observations. Every round fits its own
+        scaler. Your current weights stay unchanged.
+      </p>
+      <tuning-lab [source]="s.raw()" />
+    }
+  </details>
+</article>
+<article class="panel">
+  <details>
+    <summary>Paste your own CSV</summary>
+    <p>
+      Use 2–6 input columns and the target last. Include a header and at least as many observations
+      as columns, up to 500. Applying data resets these weights.
+    </p>
+    <textarea
+      rows="7"
+      aria-label="Multiple input CSV"
+      #csv
+      [value]="s.draft()"
+      (input)="s.draft.set(csv.value)"
+    ></textarea>
+    <button (click)="s.load(csv.value)">Apply CSV</button>
+    <p role="alert">{{ s.error() }}</p>
+  </details>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Row</th>
+          @for (t of d.terms.slice(1); track t) {
+            <th>{{ t }}</th>
+          }
+          <th>{{ d.target }}</th>
+          <th>Predicted</th>
+          <th>Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of m.rows; track $index; let k = $index) {
+          <tr [class.active]="s.selected() === k">
+            <th>
+              <button [attr.aria-pressed]="s.selected() === k" (click)="s.selected.set(k)">
+                {{ k + 1 }}
+              </button>
+            </th>
+            @for (v of r.values.slice(1); track $index) {
+              <td>{{ fmt(v) }}</td>
+            }
+            <td>{{ fmt(r.y) }}</td>
+            <td class="teal">{{ fmt(r.prediction) }}</td>
+            <td>{{ fmt(r.error) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</article>

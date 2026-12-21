@@ -1,0 +1,138 @@
+<main>
+  <div class="row">
+    <small>LESSON 04 / MODEL SCORES</small><a routerLink="/learn/testing">← Train and test</a>
+  </div>
+  <h1 #start>Which delivery estimate would you trust?</h1>
+  <p>
+    Two apps predict how long the same five deliveries will take. Model A misses every time by 3
+    minutes. Model B gets the first four exactly right.
+    @if (delay()) {
+      The last delivery takes {{ delay() }} {{ delay() === 1 ? 'minute' : 'minutes' }} longer than B
+      predicted.
+    } @else {
+      It also gets the last one right.
+    }
+  </p>
+  <article class="card">
+    <div class="row"><small>DELIVERY TIMES IN MINUTES</small><span>Actual vs predicted</span></div>
+    <div class="matrix">
+      <b>Trip</b><b>Actual</b><b>Model A</b><b>Model B</b>
+      @for (r of rows(); track r.y) {
+        <span>{{ $index + 1 }}</span><strong>{{ r.y }}</strong>
+        <span
+          >{{ r.a }} <i>({{ r.a > r.y ? '+' : '' }}{{ r.a - r.y }})</i></span
+        >
+        <span
+          >{{ r.b }} <i [class.miss]="r.b !== r.y">({{ r.b - r.y }})</i></span
+        >
+      }
+    </div>
+    <div class="note">
+      The numbers in brackets show prediction − actual. A negative error means the delivery took
+      longer than expected.
+    </div>
+  </article>
+  @if (!revealed()) {
+    <div class="question">
+      <h2>Is one big miss worse than five small ones?</h2>
+      <p>
+        Take a guess. Think about whether you care most about the average miss or avoiding a long
+        wait.
+      </p>
+      <button class="open" (click)="reveal(results)">Reveal the scores →</button>
+    </div>
+  }
+  <div #results class="anchor">
+    @if (revealed()) {
+      <section class="dark card">
+        <div class="row">
+          <small>CHANGE THE LAST DELIVERY ESTIMATE</small
+          ><button (click)="delay.set(10)">Reset delay</button>
+        </div>
+        <label
+          >Model B’s last miss <output>{{ delay() }} min</output>
+          <input
+            aria-label="Last delivery delay"
+            type="range"
+            min="0"
+            max="30"
+            step="1"
+            [value]="delay()"
+            #slider
+            (input)="delay.set(slider.valueAsNumber)"
+        /></label>
+        <div class="row">
+          <span>Predicted {{ 30 - delay() }} min · Actual 30 min</span><span>0–30 min</span>
+        </div>
+        <p>
+          Choose a score to see the calculation. Lower is better for errors. Higher is better for
+          R².
+        </p>
+        <div class="grid" role="group" aria-label="Choose a score">
+          @for (m of measures; track m.key) {
+            <button [attr.aria-pressed]="selected() === $index" (click)="selected.set($index)">
+              <b
+                >{{ m.label }} <span>{{ m.unit }}</span></b
+              >
+              @for (v of scores(); track v.name) {
+                <div>
+                  {{ v.name }} <strong>{{ fmt(v.s[m.key]!) }}</strong>
+                </div>
+              }
+            </button>
+          }
+        </div>
+        @let metric = measure();
+        <div aria-live="polite">
+          <h2>{{ outcome() }} on {{ metric.label }}</h2>
+          <p>
+            <strong>{{ metric.name }}.</strong> {{ metric.help }}
+          </p>
+          @if (metric.key === 'r2') {
+            <p>
+              The actual times average 20 minutes. Always predicting 20 gives a total squared error
+              of 100 + 25 + 0 + 25 + 100 = 250.
+            </p>
+          }
+          @for (v of scores(); track v.name) {
+            <div class="calc">
+              {{ v.name }} · {{ v.work }} ≈ {{ fmt(v.s[metric.key]!) }} {{ metric.unit }}
+            </div>
+          }
+        </div>
+      </section>
+      <article class="card">
+        <small>THINK IT THROUGH</small>
+        <details>
+          <summary>Why can the scores disagree?</summary>
+          <p>
+            At a 10-minute miss, B loses 10 minutes in total and A loses 15. B wins on average
+            absolute error. But 10² = 100, while five 3² misses add up to 45. Squaring puts more
+            weight on B’s single big miss, so A wins on RMSE.
+          </p>
+        </details>
+        <details>
+          <summary>Can R² be negative?</summary>
+          <p>
+            Try a 20-minute miss and choose R². Model B’s squared error is 400. Always predicting 20
+            minutes scores 250. That gives 1 − 400 ÷ 250 = −0.6. R² compares squared errors with a
+            baseline. It doesn’t count correct guesses.
+          </p>
+        </details>
+        <details>
+          <summary>Which score should I use?</summary>
+          <p>
+            Use MAE when each minute costs the same. Use RMSE when large misses cost more. MSE gives
+            the same ranking as RMSE in squared units. Use R² to compare with the mean on the same
+            observations. For a final evaluation, use fresh test data.
+          </p>
+        </details>
+        <div class="row actions">
+          <button (click)="reset(start)">Try again</button
+          ><a class="btn" routerLink="/playground">Score my model →</a>
+        </div>
+      </article>
+    }
+  </div>
+  <a routerLink="/learn/regularisation">Next · Regularisation →</a>
+</main>

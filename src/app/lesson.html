@@ -1,0 +1,176 @@
+<main>
+  <a routerLink="/learn" class="lesson-link">← All lessons</a>
+  <div class="row">
+    <small>LESSON 01 / PREDICTIONS</small>
+    <a routerLink="/learn/scaling" class="lesson-link">02 · Feature scaling →</a
+    ><a routerLink="/learn/testing" class="lesson-link">03 · Train and test →</a
+    ><a routerLink="/learn/metrics" class="lesson-link">04 · Model scores →</a
+    ><a routerLink="/learn/regularisation" class="lesson-link">05 · Regularisation →</a
+    ><a routerLink="/learn/tuning" class="lesson-link">06 · Cross-validation →</a
+    ><small>{{ index() + 1 }} OF {{ pages.length }}</small>
+  </div>
+  <div class="steps" role="group" aria-label="Lesson steps">
+    @for (p of pages; track p.name; let i = $index) {
+      <button
+        [attr.aria-label]="i + 1 + ' ' + p.name"
+        [attr.aria-current]="index() === i ? 'step' : null"
+        [class.done]="i < index()"
+        (click)="go(i, heading)"
+      >
+        <span>{{ i + 1 }}</span><b>{{ p.name }}</b>
+      </button>
+    }
+  </div>
+  @let page = current();
+  <h1 tabindex="-1" #heading>{{ page.title }}</h1>
+  <section class="split">
+    <article class="card">
+      <p class="intro">{{ page.intro }}</p>
+      @switch (index()) {
+        @case (0) {
+          <div class="formula">y = <em>2</em>x + <strong>1</strong></div>
+          <p>For 2 tickets, replace x with 2.</p>
+          <div class="work">y = 2 × 2 + 1 = £5</div>
+        }
+        @case (1) {
+          <div class="formula">
+            y = <em>2</em>x + <strong>1</strong><br />y = <em>m</em>x + <strong>c</strong>
+          </div>
+          <p>
+            The <strong>£1</strong> stays fixed. At x = 0 the line crosses the vertical axis at 1.
+            That starting value is the <b>intercept</b>, called c.
+          </p>
+        }
+        @case (2) {
+          <div class="mapping">
+            <small>STRAIGHT LINE</small>
+            <div class="formula">y = <em>m</em>x + <strong>c</strong></div>
+            <small>PREDICTION</small>
+            <div class="formula">ŷ = <em>w</em>x + <strong>b</strong></div>
+          </div>
+          <dl>
+            <dt>x</dt>
+            <dd>Ticket count → input or <b>feature</b></dd>
+            <dt><em>m → w</em></dt>
+            <dd>Slope → <b>weight</b> (£2 per ticket)</dd>
+            <dt><strong>c → b</strong></dt>
+            <dd>Intercept → <b>bias</b> (£1 per order)</dd>
+            <dt>y</dt>
+            <dd>Actual total → <b>target</b></dd>
+            <dt>ŷ</dt>
+            <dd>Estimated total → <b>prediction</b></dd>
+          </dl>
+        }
+        @case (3) {
+          <div class="pairs">
+            @for (r of step.data; track r.x) {
+              <div><span>x</span>{{ r.x }}<span>y</span>£{{ r.y }}</div>
+            }
+          </div>
+          <p>
+            Finding a straight line that predicts a number from one input is called
+            <b>simple linear regression</b>.
+          </p>
+        }
+        @case (4) {
+          <div class="work">ŷ = 0 × 3 + 0 = £0<br />y = £6<br /><b>Error = ŷ − y = −£6</b></div>
+          <p>The dashed gaps show how far the predictions are from the actual totals.</p>
+          <lab-graph class="plot" [state]="start" />
+        }
+        @case (5) {
+          <div class="work">
+            Errors &nbsp; {{ step.e.join(' · ') }}<br />Squares &nbsp; 0 + 4 + 16 + 36 + 64<br /><b
+              >MSE = 120 ÷ 5 = {{ step.previousLoss }}</b
+            >
+          </div>
+          <p>
+            We call the score we want to reduce the <b>loss</b>. Here it’s measured in pounds
+            squared.
+          </p>
+        }
+        @case (6) {
+          <p>
+            Our first gradient is ({{ step.dw }}, {{ step.db }}). We take a small step in the
+            opposite direction. This is <b>gradient descent</b>. The <b>learning rate</b>,
+            {{ step.rate }}, sets the step size.
+          </p>
+          <div class="work">
+            New value = old value − rate × gradient component<br /><em>w</em> = 0 − 0.05 × (−24) =
+            1.2<br /><strong>b</strong> = 0 − 0.05 × (−8) = 0.4
+          </div>
+          <details>
+            <summary>Where did −24 and −8 come from?</summary>
+            <p>
+              Squaring an error gives a rate of change of twice the error. For b, average twice the
+              errors. For w, also multiply each error by its x, because changing w affects larger
+              orders more.
+            </p>
+            <div class="work">
+              w direction = 2 × (0 − 2 − 8 − 18 − 32) ÷ 5 = −24<br />b direction = 2 × (0 − 2 − 4 −
+              6 − 8) ÷ 5 = −8
+            </div>
+          </details>
+        }
+        @case (7) {
+          <div class="formula">ŷ = <em>1.2</em>x + <strong>0.4</strong></div>
+          <lab-graph class="plot" [state]="step.after" />
+          <p>
+            At x = 3 we now predict £4. The error shrank from −£6 to −£2. Across all five orders,
+            MSE fell from <b>{{ step.previousLoss }}</b> to <b>{{ +step.loss.toFixed(2) }}</b>.
+          </p>
+        }
+      }
+    </article>
+    <aside class="card dark">
+      <small>THINK IT THROUGH</small>
+      <h2>{{ page.question }}</h2>
+      <p>Take a guess in your head.</p>
+      <button
+        class="btn"
+        aria-controls="answer"
+        [attr.aria-expanded]="shown()"
+        (click)="toggle(answer)"
+      >
+        {{ shown() ? 'Hide answer −' : 'Reveal answer +' }}
+      </button>
+      <div #answer id="answer" [hidden]="!shown()">
+        <p>{{ page.answer }}</p>
+      </div>
+    </aside>
+  </section>
+  <div class="row controls">
+    <button [disabled]="index() === 0" (click)="go(index() - 1, heading)">← Back</button>
+    @if (index() < pages.length - 1) {
+      <button class="next" (click)="go(index() + 1, heading)">
+        Next · {{ pages[index() + 1].name }} →
+      </button>
+    } @else {
+      <a class="btn" routerLink="/playground" (click)="lab.example()">Load lesson example →</a>
+    }
+  </div>
+  @if (index() === pages.length - 1) {
+    <p class="notice">
+      Loading the example replaces your current line and its history. Use Playground in the
+      navigation to keep your work.
+    </p>
+    <article class="card">
+      <small>KEEP EXPLORING</small>
+      <h2>What if we have two inputs?</h2>
+      <p>
+        A delivery takes 5 minutes to prepare, 2 minutes per kilometre and 3 minutes per stop. Each
+        input has its own weight. We call this multiple linear regression.
+      </p>
+      <div class="work">Minutes = 5 + 2 × km + 3 × stops</div>
+      <details>
+        <summary>How much time does one extra stop add at the same distance?</summary>
+        <p>
+          3 minutes. The distance and preparation time stay the same, so only the stops term
+          changes.
+        </p>
+      </details>
+      <a class="next btn" routerLink="/playground" (click)="lab.multiple.set(true)"
+        >Explore multiple inputs →</a
+      >
+    </article>
+  }
+</main>
