@@ -109,6 +109,18 @@
       <word-help [terms]="story.terms" />
     }
   </article>
+  @if (step() === 2) {
+    <aside class="lesson-review" aria-label="Lesson feedback">
+      @if (feedback.savedLessons().includes(story.id)) {
+        <span role="status">Thanks for sharing feedback on this lesson.</span>
+      } @else {
+        <span>Was this lesson easy to follow?</span>
+        <button class="example" aria-haspopup="dialog" (click)="feedback.requestDialog.next()">
+          Give feedback (optional)
+        </button>
+      }
+    </aside>
+  }
   <div class="row footer">
     @if (step() > 0) {
       <button class="plain" (click)="go(step() - 1, heading)">← Back</button>

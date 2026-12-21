@@ -128,7 +128,7 @@ The lab uses a reproducible shuffle. Each row is held out exactly once. Each rou
 
 [Try the hosted test version](https://mathtoml-test.halvedmite13.chatgpt.site) · [Release notes](docs/release.md)
 
-The Feedback button sends a clarity choice, an optional difficulty category and a fixed page label. The six technical labs share the label “lab”. Share lesson counts is off by default and resets on reload. While enabled it sends story opens and finishes. Turning it off stops future counts. Feedback works independently of this switch.
+On the final step of each story, choose **Give feedback (optional)** before finishing. The dialog shows the lesson title. You can also use Feedback in the header at any time. The Feedback button sends a clarity choice, an optional difficulty category and a fixed page label. The six technical labs share the label “lab”. Share lesson counts is off by default and resets on reload. While enabled it sends story opens and finishes. Turning it off stops future counts. Feedback works independently of this switch.
 
 The app stores only daily totals in the feedback database. It does not include identifiers, guesses, files, code or arbitrary URLs in these requests. Hosting infrastructure may independently process request metadata. The public write endpoint has no public results view.
 
