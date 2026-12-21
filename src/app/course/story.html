@@ -68,6 +68,9 @@
         <button class="plain" (click)="value.set(a.start)">Start again</button>
       </div>
       <p>{{ story.idea }}</p>
+      @if (story.id === 'tickets') {
+        <a class="extra" routerLink="/learn/receipts">Try the cinema receipt puzzle</a>
+      }
       <div class="depth" role="group" aria-label="How much detail?">
         @for (label of ['Everyday', 'Maths', 'Python']; track label; let i = $index) {
           <button [attr.aria-pressed]="depth() === i" (click)="depth.set(i)">{{ label }}</button>

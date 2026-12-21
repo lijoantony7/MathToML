@@ -1,0 +1,201 @@
+main {
+  max-width: 990px;
+  margin: auto;
+  padding-inline: 5%;
+}
+h1 {
+  font-size: clamp(31px, 4vw, 46px);
+  margin-bottom: 10px;
+}
+h2 {
+  font-size: 21px;
+  margin: 0;
+}
+p {
+  font-size: 17px;
+  max-width: 72ch;
+}
+.back {
+  display: inline-block;
+  color: #006453;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 12px 0;
+}
+.board {
+  display: grid;
+  grid-template-columns: minmax(260px, 2fr) 3fr;
+  gap: 16px;
+  margin: 24px 0;
+}
+.controls,
+.bills {
+  border-radius: 18px;
+  padding: clamp(16px, 3vw, 26px);
+}
+.controls {
+  background: #112e30;
+  color: white;
+}
+.controls p {
+  color: #d9ebe6;
+  font-size: 16px;
+  margin: 6px 0 18px;
+}
+.control {
+  margin-top: 14px;
+}
+.control > b:before {
+  content: '';
+  display: inline-block;
+  border-radius: 3px;
+  width: 14px;
+  height: 14px;
+  background: #49d6b5;
+  margin-right: 8px;
+}
+.control + .control > b:before,
+.fee {
+  background: #ffbc59;
+}
+.adjust,
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.adjust {
+  margin-top: 5px;
+  background: #204143;
+  border-radius: 12px;
+  padding: 4px;
+  font-size: 23px;
+}
+.adjust button {
+  font-size: 22px;
+  line-height: 1;
+  width: 46px;
+  height: 44px;
+  padding: 0;
+  background: #d5fa83;
+  color: #112e30;
+}
+.reset {
+  background: none;
+  text-decoration: underline;
+  padding: 10px 0;
+  margin-top: 8px;
+}
+.bills {
+  background: white;
+  border: 1px solid #d6e1dd;
+  display: grid;
+  align-content: center;
+  gap: 16px;
+}
+article + article {
+  border-top: 2px dashed #d6e1dd;
+  padding-top: 16px;
+}
+.gap {
+  color: #8c400c;
+  background: #fff1dc;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+.match,
+.success,
+.math {
+  background: #def5ea;
+  color: #005846;
+}
+.success,
+.worked,
+.help {
+  padding: 16px;
+  border-radius: 14px;
+}
+.line + .line,
+.track + .line {
+  margin-top: 10px;
+}
+.track {
+  display: flex;
+  height: 16px;
+  border-radius: 4px;
+  background: #edf2f0;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.ticket {
+  background: #00816c;
+  border-right: 1px solid white;
+}
+.paid {
+  background: #304753;
+}
+.help,
+.worked {
+  background: #e7efec;
+}
+.help button,
+.math {
+  margin-top: 14px;
+}
+.math {
+  display: block;
+  min-height: 46px;
+  margin-bottom: 14px;
+}
+@media (max-width: 740px) {
+  .board {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+  }
+  .controls h2,
+  .controls p,
+  .reset {
+    grid-column: 1/-1;
+  }
+  .control {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 14px;
+  }
+  .controls p {
+    margin: 0 0 4px;
+  }
+  .adjust {
+    font-size: 18px;
+    gap: 0;
+    padding: 0;
+  }
+  .adjust button {
+    width: 40px;
+  }
+  .reset {
+    margin: 0;
+    padding: 6px;
+    min-height: 40px;
+  }
+}
+@media (max-width: 360px) {
+  .controls {
+    padding: 12px;
+    gap: 6px;
+  }
+  .adjust button {
+    width: 36px;
+  }
+}

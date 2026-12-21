@@ -1,0 +1,120 @@
+<main>
+  <a class="back" routerLink="/learn">All lessons</a>
+  <h1>Can you match both receipts?</h1>
+  <p>
+    One cinema charged £3 for one ticket and £9 for four. Every order includes one booking fee. What
+    did each ticket cost?
+  </p>
+  <section class="board" aria-label="Cinema price puzzle">
+    <div class="controls">
+      <h2>Your guess</h2>
+      <p>Change one price. Watch what happens to both bills.</p>
+      @for (c of controls; track c.label) {
+        <div class="control">
+          <b>{{ c.label }}</b>
+          <div class="adjust">
+            <button
+              [attr.aria-label]="'Decrease ' + c.label.toLowerCase()"
+              [disabled]="c.value() <= c.min"
+              (click)="c.value.update(decrease)"
+            >
+              −
+            </button>
+            <b>£{{ c.value() }}</b>
+            <button
+              [attr.aria-label]="'Increase ' + c.label.toLowerCase()"
+              [disabled]="c.value() >= c.max"
+              (click)="c.value.update(increase)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      }
+      <button class="reset" (click)="reset()">Start again</button>
+    </div>
+    <div class="bills" aria-live="polite" aria-atomic="true">
+      @for (r of receipts(); track r.count) {
+        <article>
+          <div class="line">
+            <h2>{{ r.count }} {{ r.count === 1 ? 'ticket' : 'tickets' }}</h2>
+            <b class="gap" [class.match]="!r.error">{{ r.gap }}</b>
+          </div>
+          <div class="line">
+            <span>Guess · {{ r.count }} × £{{ price() }} + £{{ fee() }}</span
+            ><b>£{{ r.guess }}</b>
+          </div>
+          <div class="track" aria-hidden="true">
+            @for (i of [1, 2, 3, 4].slice(0, r.count); track i) {
+              <span class="ticket" [style.width.%]="price() * 5"></span>
+            }
+            <span class="fee" [style.width.%]="fee() * 5"></span>
+          </div>
+          <div class="line">
+            <span>Receipt</span><b>£{{ r.paid }}</b>
+          </div>
+          <div class="track" aria-hidden="true">
+            <span class="paid" [style.width.%]="r.paid * 5"></span>
+          </div>
+        </article>
+      }
+      @if (matched()) {
+        <b class="success"
+          >Both match! Each extra ticket adds £2. The £1 fee appears just once per order.</b
+        >
+      }
+    </div>
+  </section>
+  <section class="help">
+    <h2>Why can one bill match by accident?</h2>
+    <button [attr.aria-expanded]="hint()" aria-controls="explain" (click)="hint.set(!hint())">
+      {{ hint() ? 'Hide explanation' : 'Reveal explanation' }}
+    </button>
+    <div id="explain" aria-live="polite">
+      @if (hint()) {
+        <p>
+          £1 plus £2 and £2 plus £1 both give £3. But only the ticket price repeats. The bigger
+          order has three extra tickets and costs £6 more. Divide £6 by three to get £2 per ticket.
+          That leaves £1 for the fee.
+        </p>
+      }
+    </div>
+  </section>
+  <button
+    class="math"
+    [attr.aria-expanded]="maths()"
+    aria-controls="names"
+    (click)="maths.set(!maths())"
+  >
+    {{ maths() ? 'Hide the maths' : 'Show the maths and ML words' }}
+  </button>
+  <div id="names">
+    @if (maths()) {
+      <h2>From a bill to a prediction</h2>
+      <p>
+        Let x be the ticket count and y the total in pounds. The familiar line
+        <b>y = mx + c</b> uses m for the price of each extra ticket and c for the fixed fee.
+      </p>
+      <p>
+        When we use a line to guess the bill, we write <b>ŷ = wx + b</b>. The ticket price is the
+        <b>weight</b> (w). The fixed fee is the <b>bias</b> (b). The little hat on ŷ means it’s our
+        <b>prediction</b>.
+      </p>
+      @let four = receipts()[1];
+      <div class="worked" aria-live="polite">
+        <b>For four tickets at your current prices</b>
+        <p>Prediction = £{{ price() }} × 4 + £{{ fee() }} = £{{ four.guess }}</p>
+        <p>
+          Error = prediction − receipt<br />£{{ four.guess }} − £9 =
+          {{ four.error < 0 ? '−£' + -four.error : '£' + four.error }} ({{ four.gap }})
+        </p>
+      </div>
+      <p>
+        An <b>error</b> shows how far off the guess was. A minus sign means too low. Zero means a
+        match. You adjusted two numbers by hand. A computer can adjust them by checking errors
+        across many examples.
+      </p>
+    }
+  </div>
+  <a class="back" routerLink="/learn/predictions">Explore the prediction lesson</a>
+</main>
