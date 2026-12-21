@@ -4,6 +4,10 @@
 
 Learn how computers make predictions through everyday decisions. Start with a bus timetable, explore 10 foundation stories and try six more stories linked to the regression labs.
 
+## Try the receipt puzzle
+
+[Match two cinema receipts](https://mathtoml-test.halvedmite13.chatgpt.site/#/learn/receipts) or choose **Learn → Try the puzzle**. Change the price per ticket and the single booking fee. Compare each guess with the bill, then reveal the explanation or see how your numbers become a weight, a bias and a prediction error. The puzzle resets when you leave and does not change course progress.
+
 ## Start learning
 
 Choose **Explore lessons → Start here**. Each story opens with a private guess. Reveal or skip the answer, try a change, then use the idea in a different situation. No typing or programming knowledge is needed.
@@ -128,7 +132,7 @@ The lab uses a reproducible shuffle. Each row is held out exactly once. Each rou
 
 [Try the hosted test version](https://mathtoml-test.halvedmite13.chatgpt.site) · [Release notes](docs/release.md)
 
-The Feedback button sends a clarity choice, an optional difficulty category and a fixed page label. The six technical labs share the label “lab”. Share lesson counts is off by default and resets on reload. While enabled it sends story opens and finishes. Turning it off stops future counts. Feedback works independently of this switch.
+On the final step of each story, choose **Give feedback (optional)** before finishing. The dialog shows the lesson title. You can also use Feedback in the header at any time. The Feedback button sends a clarity choice, an optional difficulty category and a fixed page label. The six technical labs share the label “lab”. Share lesson counts is off by default and resets on reload. While enabled it sends story opens and finishes. Turning it off stops future counts. Feedback works independently of this switch.
 
 The app stores only daily totals in the feedback database. It does not include identifiers, guesses, files, code or arbitrary URLs in these requests. Hosting infrastructure may independently process request metadata. The public write endpoint has no public results view.
 

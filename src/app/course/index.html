@@ -20,6 +20,12 @@
       <p>Pick any story below to try it again.</p>
     }
   </section>
+  <a class="challenge" routerLink="/learn/receipts"
+    ><span
+      ><b>Can you match two cinema receipts?</b><br />Try a visual puzzle with ticket prices and a
+      booking fee.</span
+    ><strong>Try the puzzle</strong></a
+  >
   <count-choice />
   @for (group of [0, 1]; track group) {
     <h2>{{ group ? 'Putting ideas to work' : 'First steps' }}</h2>
