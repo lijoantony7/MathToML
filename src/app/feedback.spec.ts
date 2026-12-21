@@ -1,0 +1,55 @@
+import { afterEach, it, expect, vi } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Feedback, FeedbackBox } from './feedback';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from './app.routes';
+import { StoryPage } from './course/course';
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
+it('only counts story opens and finishes while opted in', async () => {
+  TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+  const service = TestBed.inject(Feedback);
+  const send = vi.spyOn(service, 'send').mockResolvedValue(true);
+  const harness = await RouterTestingHarness.create();
+  (await harness.navigateByUrl('/learn/story/ai', StoryPage)).finish();
+  expect(send).not.toHaveBeenCalled();
+  service.enabled.set(true);
+  const story = await harness.navigateByUrl('/learn/story/data', StoryPage);
+  story.finish();
+  service.enabled.set(false);
+  await harness.navigateByUrl('/learn/story/model', StoryPage);
+  expect(send.mock.calls).toEqual([
+    [{ kind: 'open', page: 'data' }],
+    [{ kind: 'finish', page: 'data' }],
+  ]);
+});
+it('sends only structured choices, handles a static fallback and allows retry', async () => {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(new Response('<html>'))
+    .mockResolvedValueOnce(Response.json({ saved: true }));
+  vi.stubGlobal('fetch', fetcher);
+  const component = TestBed.createComponent(FeedbackBox);
+  component.detectChanges();
+  const box = component.componentInstance;
+  const form = component.nativeElement.querySelector('form');
+  form.querySelector('input').click();
+  await Promise.all([box.submit(form), box.submit(form)]);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(box.status()).toBe('error');
+  await box.submit(form);
+  expect(box.status()).toBe('done');
+  const args = fetcher.mock.calls[0][1];
+  expect(args.credentials).toBe('omit');
+  expect(args.referrerPolicy).toBe('no-referrer');
+  expect(JSON.parse(args.body)).toEqual({
+    kind: 'feedback',
+    page: 'home',
+    clarity: 'clear',
+    obstacle: 'skip',
+  });
+});

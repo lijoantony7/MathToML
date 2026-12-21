@@ -121,3 +121,15 @@ Choose **Learn → Open a technical lab directly → Checking more than once**. 
 The lab uses a reproducible shuffle. Each row is held out exactly once. Each round learns its means, standard deviations and coefficients from training rows alone. The lowest unweighted mean of the fold MSEs wins, with ties going to the first penalty in increasing order. Elastic Net uses an equal mix of L1 and L2. The selection is limited to the displayed grid and the chosen algorithm.
 
 **Playground → Multiple inputs → Tune a penalty** evaluates the active data without changing its weights or history. Keep a separate test set outside this comparison. The training subset in each fold needs enough independent observations to fit the ordinary baseline. Shuffled folds assume independent examples. For repeated subjects or time series, use group-aware or chronological splits instead.
+
+## Testing and feedback
+
+[Try the hosted test version](https://mathtoml-test.halvedmite13.chatgpt.site) · [First release draft](docs/release.md)
+
+The Feedback button sends a clarity choice, an optional difficulty category and a fixed page label. The six technical labs share the label “lab”. Share lesson counts is off by default and resets on reload. While enabled it sends story opens and finishes. Turning it off stops future counts. Feedback works independently of this switch.
+
+The app stores only daily totals in the feedback database. It does not include identifiers, guesses, files, code or arbitrary URLs in these requests. Hosting infrastructure may independently process request metadata. The public write endpoint has no public results view.
+
+### Hosting the feedback endpoint
+
+Run `node --test hosting/feedback.test.mjs` on Node 24. For a D1 deployment, apply `hosting/schema.sql` once and route same-origin requests for `/api/feedback` to the exported `feedback(request, env.DB)` in `hosting/feedback.mjs`. Serve the Angular browser build at the root. Keep the lesson allowlist in sync with the course catalogue. A static-only deployment or local Angular dev server can run the lessons without a database. In that case feedback cannot be saved and the dialog explains the failure.

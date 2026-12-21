@@ -1,3 +1,4 @@
+import { Feedback, CountChoice } from '../feedback';
 import { Progress } from './progress';
 import { WordHelp } from './glossary';
 import {
@@ -12,7 +13,11 @@ import {
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { stories } from './catalog';
 
-@Component({ imports: [RouterLink], styleUrl: './course.scss', templateUrl: './index.html' })
+@Component({
+  imports: [RouterLink, CountChoice],
+  styleUrl: './course.scss',
+  templateUrl: './index.html',
+})
 export class Course {
   stories = stories;
   progress = inject(Progress);
@@ -34,7 +39,9 @@ export class StoryPage {
   step = signal(this.place?.done ? 0 : (this.place?.step ?? 0));
   shown = signal(false);
   value = signal(this.place?.value ?? this.story.activity.start);
+  feedback = inject(Feedback);
   constructor() {
+    this.feedback.count(this.story.id, 'open');
     effect(() => {
       const step = this.step(),
         value = this.value();
@@ -42,6 +49,7 @@ export class StoryPage {
     });
   }
   finish() {
+    this.feedback.count(this.story.id, 'finish');
     this.progress.save(this.story.id, this.step(), this.value(), true);
   }
   reveal(el: HTMLElement) {
