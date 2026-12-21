@@ -1,5 +1,7 @@
 # MathToML
 
+[Try MathToML](https://mathtoml-test.halvedmite13.chatgpt.site) · [Contribute](CONTRIBUTING.md) · [Release notes](docs/release.md) · [MIT licence](LICENSE)
+
 Learn how computers make predictions through everyday decisions. Start with a bus timetable, explore 10 foundation stories and try six more stories linked to the regression labs.
 
 ## Start learning
@@ -124,7 +126,7 @@ The lab uses a reproducible shuffle. Each row is held out exactly once. Each rou
 
 ## Testing and feedback
 
-[Try the hosted test version](https://mathtoml-test.halvedmite13.chatgpt.site) · [First release draft](docs/release.md)
+[Try the hosted test version](https://mathtoml-test.halvedmite13.chatgpt.site) · [Release notes](docs/release.md)
 
 The Feedback button sends a clarity choice, an optional difficulty category and a fixed page label. The six technical labs share the label “lab”. Share lesson counts is off by default and resets on reload. While enabled it sends story opens and finishes. Turning it off stops future counts. Feedback works independently of this switch.
 

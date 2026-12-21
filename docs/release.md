@@ -1,4 +1,4 @@
-# MathToML v1.0.0 · Draft release notes
+# MathToML v1.0.0 · Release notes
 
 MathToML introduces machine learning through 16 short everyday stories. Start by guessing what will happen, change a number and explain the result. Switch to a formula or Python when you want to see how the calculation works.
 
@@ -11,11 +11,10 @@ MathToML introduces machine learning through 16 short everyday stories. Start by
 
 The examples are for teaching. Training scores alone cannot predict performance on new data. Python requires a browser capable of running the bundled WebAssembly runtime. Browser progress does not sync. Feedback requires a server. First-time learner testing is still pending.
 
-## Maintainer checklist before publishing
+## Testing
 
-- [x] Run the production build, 83 app tests, 3 endpoint tests and [five local browser scenarios](beginner-review.md#repeatable-browser-checks-for-100-rc1) on 1.0.0-rc.1.
-- [ ] Observe a beginner on a real phone using the [review guide](beginner-review.md). Record confusing steps and retest fixes.
-- [ ] Confirm the test page accepts feedback and verify the matching aggregate with the site owner. Keep automated test events out of production.
-- [ ] Review the public history, author details, documentation and third-party licences. Check the MIT licence, security reporting path and contribution instructions on the default branch.
-- [ ] Review PR #1 into develop. Update the package and lockfile version for the release, then review develop into main. Run the README checks on the final commit.
-- [ ] Confirm repository visibility with the owner. Tag the reviewed main commit v1.0.0, publish the notes above with current limitations, then verify the repository, demo and release links while signed out.
+The release candidate passed 83 application tests, three feedback endpoint tests and [five browser scenarios](beginner-review.md). The browser tests used simulated interactions and an isolated database. We welcome feedback from first-time learners, particularly on real phones and with assistive technology.
+
+## Contributing
+
+Start with the [teaching guide](teaching-guide.md) to design an everyday example or follow the [contribution guide](../CONTRIBUTING.md) to propose a change. For sensitive issues, follow the [security reporting instructions](../SECURITY.md).
