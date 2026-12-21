@@ -1,31 +1,165 @@
+import { PythonRunner, lines, program } from './python';
 import { Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Lab } from './lab';
 import { points } from '../engine/regression';
 @Component({
   imports: [RouterLink],
+  providers: [PythonRunner],
+  styles: [
+    `
+      .editor button {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: clamp(13px, 1.2vw, 16px);
+      }
+      .check {
+        margin-top: 16px;
+        overflow: auto;
+      }
+      .check button {
+        margin-right: 8px;
+      }
+      .check summary {
+        cursor: pointer;
+        color: #64e4cc;
+        padding-block: 10px;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #d5fa83;
+      }
+      .check table {
+        font-size: 14px;
+      }
+      .check .row {
+        justify-content: start;
+      }
+      .check .row > :first-child {
+        margin-right: 0;
+      }
+      .editor .check button {
+        width: auto;
+        background: #d5fa83;
+        color: #112e30;
+        border-radius: 8px;
+        font: 700 15px system-ui;
+        padding: 11px 16px;
+      }
+      @media (max-width: 600px) {
+        .check table {
+          font-size: 12px;
+        }
+        .check td,
+        .check th {
+          white-space: normal;
+          overflow-wrap: anywhere;
+          padding-right: 4px;
+        }
+      }
+      select {
+        background: #22343e;
+        color: white;
+        padding: 9px;
+        border: 1px solid #52696b;
+        border-radius: 6px;
+      }
+    `,
+  ],
   template: ` @let h = lab.active(); @let i = lab.line();
     <main class="dark studio">
       <div class="row">
         <h1>{{ lab.history().length ? 'Inspect' : 'Preview' }} step {{ h.after.step }}</h1>
+        @if (lab.history().length > 1) {
+          <select
+            aria-label="Training step"
+            #step
+            [disabled]="python.busy()"
+            (change)="lab.selected.set(+step.value)"
+          >
+            @for (record of lab.history(); track record.after.step) {
+              <option [value]="$index" [selected]="lab.selected() === $index">
+                Step {{ record.after.step }}
+              </option>
+            }
+          </select>
+        }
         <button [disabled]="i === 0" (click)="lab.line.set(i - 1)">Previous line</button>
         <button [disabled]="i === 5" (click)="lab.line.set(i + 1)">Next line</button>
         <a class="btn" routerLink="/playground">Back to graph</a>
       </div>
       <section class="split debug">
         <article class="panel editor">
-          <div class="row"><b>regression.py</b><small>NUMPY / TRACE</small></div>
+          <div class="row"><b>regression.py</b><small>PYTHON / TRACE</small></div>
           @for (code of lines; track code) {
             <button [attr.aria-pressed]="i === $index" (click)="lab.line.set($index)">
               {{ $index + 1 }} {{ code }}
             </button>
           }
+          <div class="check">
+            <div class="row">
+              @if (python.busy()) {
+                <button (click)="python.stop()">Stop Python</button>
+              } @else {
+                <button class="btn" (click)="python.run(h)">Run Python</button>
+              }
+              <small>Pyodide · Local worker</small>
+            </div>
+            <p role="status">
+              {{ python.message() }}
+              @if (python.result(); as result) {
+                @if (result.step === h) {
+                  {{ matches() ? 'All five values match' : 'Results differ' }} · Step
+                  {{ h.after.step }}
+                }
+              }
+            </p>
+            @if (!python.result() && !python.busy()) {
+              <p class="note">First run loads about 13 MB. Your data stays in this browser.</p>
+            }
+            <details>
+              <summary>Full Python script</summary>
+              <pre>{{ source() }}</pre>
+            </details>
+          </div>
         </article>
         <article class="panel" aria-live="polite">
           <small>LINE {{ i + 1 }} / RATE {{ fmt(h.rate) }}</small>
           <h2>{{ details()[i][0] }}</h2>
           <code>{{ details()[i][1] }}</code>
           <p>{{ details()[i][2] }}</p>
+          <div class="check">
+            @if (python.result(); as result) {
+              @if (result.step === h) {
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Value</th>
+                      <th>TypeScript</th>
+                      <th>Python</th>
+                      <th>Check</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of result.rows; track row.label) {
+                      <tr>
+                        <td>{{ row.label }}</td>
+                        <td>{{ fmt(row.expected) }}</td>
+                        <td>{{ fmt(row.actual) }}</td>
+                        <td [class]="row.match ? 'teal' : 'gold'">
+                          {{ row.match ? 'Match' : 'Diff ' + row.delta.toExponential(2) }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                <p class="note">
+                  Tolerance = 10⁻¹⁰ × max(1, |TypeScript value|). Checked before rounding.
+                </p>
+              }
+            }
+          </div>
         </article>
         <article class="panel scroll">
           <small>GRADIENT INPUTS / BEFORE STEP {{ h.after.step }}</small>
@@ -65,7 +199,8 @@ import { points } from '../engine/regression';
         </article>
       </section>
       <p class="note">
-        Illustrative Python trace from the TypeScript engine. Values are rounded for display.
+        The trace uses TypeScript. Run Python to verify the full step independently. Values are
+        rounded for display.
         {{
           lab.history().length
             ? 'Select another step in the graph history.'
@@ -76,14 +211,10 @@ import { points } from '../engine/regression';
 })
 export class DebuggerView {
   lab = inject(Lab);
-  lines = [
-    'pred = w * x + b',
-    'err = pred - y',
-    'dw = 2 * np.mean(err * x)',
-    'db = 2 * np.mean(err)',
-    'w = w - rate * dw',
-    'b = b - rate * db',
-  ];
+  lines = lines;
+  python = inject(PythonRunner);
+  source = computed(() => program(this.lab.active()));
+  matches = computed(() => this.python.result()?.rows.every((row) => row.match));
   fmt = (n: number) =>
     n !== 0 && Math.abs(n) < 0.0001 ? n.toExponential(2) : String(+n.toFixed(5));
   rows = computed(() => {
@@ -91,6 +222,7 @@ export class DebuggerView {
     return [
       { name: 'x', values: points.map((p) => p.x) },
       { name: 'Actual', values: points.map((p) => p.y) },
+      { name: 'Predicted', values: points.map((p) => h.before.w * p.x + h.before.b) },
       { name: 'Error', values: h.e },
       { name: 'Error × x', values: h.products },
     ];
