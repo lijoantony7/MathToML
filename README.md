@@ -96,3 +96,11 @@ Choose **Learn → 04 · Model scores**. Two apps predict the same five delivery
 At the default 10-minute miss, Model B has lower MAE (2 versus 3 minutes). Model A has lower RMSE (3 versus about 4.47 minutes) because squaring gives large misses more influence. R² compares the total squared error to the squared error of predicting the observed mean on the same rows. It can be negative and is undefined for constant targets.
 
 The same four measures update as you change parameters in the linear, polynomial and multiple-input Playground. These are training scores. Lesson 03 shows test scores only after you commit to a model.
+
+## Lesson 05 · Regularisation
+
+Choose **Learn → 05 · Regularisation**. Guess whether parcel stickers affect travel time, then compare ordinary regression, Ridge, Lasso and Elastic Net. Eight synthetic training trips contain a coincidental sticker effect. The twelve validation trips follow the underlying distance and stop rule. The same training means and population standard deviations transform both sets. The example is designed to illustrate shrinkage and feature selection. A zero coefficient alone cannot establish causality.
+
+The solver minimises MSE / 2 + λ × (α × sum of absolute weights + (1 − α) × sum of squared weights / 2). The bias is unpenalised. Ridge uses α = 0, Lasso uses α = 1, and Elastic Net lets you adjust the mix. At λ = 0 all four use the ordinary least-squares fit. With the default λ = 1, Lasso changes the standardised weights from [4, 3, 1] to [3, 2, 0]. At λ = 4 it predicts the mean of 19 minutes for every trip.
+
+Under **Playground → Multiple inputs → Compare regularisation**, the same controls use a standardised copy of the active dataset. This comparison leaves the active model and undo history intact. Only training scores are available here. The existing input validator requires a full-rank dataset. If coordinate descent fails to settle in 3,000 passes, the panel warns instead of presenting that fit as complete.

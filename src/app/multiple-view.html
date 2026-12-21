@@ -166,6 +166,19 @@
   </article>
 </section>
 <metric-panel [rows]="m.rows" />
+<article class="panel" style="margin-bottom: 16px">
+  <details #penalties (toggle)="showPenalties.set(penalties.open)">
+    <summary>Compare regularisation</summary>
+    @if (showPenalties()) {
+      <p>
+        This separate comparison uses the original dataset with standardised inputs. It leaves your
+        current weights and history unchanged. Training errors alone cannot tell you which penalty
+        will predict new examples best.
+      </p>
+      <penalty-lab [source]="s.raw()" />
+    }
+  </details>
+</article>
 <article class="panel">
   <details>
     <summary>Paste your own CSV</summary>

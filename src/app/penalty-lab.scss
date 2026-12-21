@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.controls,
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.choices {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.choices button {
+  text-align: left;
+  padding: 12px;
+  font-size: 13px;
+}
+.choices button[aria-pressed='true'] {
+  background: #d5fa83;
+  color: #112e30;
+}
+.choices b {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+.choices strong,
+.right {
+  float: right;
+}
+.choices button div {
+  display: flow-root;
+}
+label {
+  margin: 6px 0 16px;
+}
+label span {
+  font-size: 12px;
+}
+input {
+  margin-top: 10px;
+}
+.weight {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.weight span {
+  text-align: right;
+  font: 14px monospace;
+}
+.weight strong,
+summary {
+  color: #64e4cc;
+}
+.bars div {
+  height: 7px;
+  background: #96a8b3;
+  border-radius: 4px;
+}
+.bars div + div {
+  background: #64e4cc;
+  margin-top: 4px;
+}
+.insight {
+  border-left: 3px solid #d5fa83;
+  padding-left: 10px;
+}
+summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+code {
+  font-size: 15px;
+}
+@media (max-width: 850px) {
+  .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .controls {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .weight {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .bars {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .choices button {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .choices b {
+    font-size: 14px;
+  }
+}
+label .value {
+  float: right;
+  color: #64e4cc;
+  font: 16px monospace;
+}

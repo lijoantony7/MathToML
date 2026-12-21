@@ -1,0 +1,133 @@
+@let model = active();
+<div class="row">
+  <small>COMPARE THE WEIGHTS</small>
+  @if (source()) {
+    <a class="teal" routerLink="/learn/regularisation">Learn the maths →</a>
+  }
+  <button (click)="reset()">Reset penalties</button>
+</div>
+<p>
+  Each fit uses the same {{ data().rows.length }} training rows. We put the inputs on a common scale
+  so one unit means one standard deviation. The starting value (bias) stays free of penalties.
+</p>
+<div class="controls">
+  <label
+    >Penalty strength · λ <span class="value">{{ fmt(strength()) }}</span>
+    <input
+      #lambda
+      aria-label="Penalty strength"
+      type="range"
+      min="0"
+      [max]="limit()"
+      step="any"
+      [value]="strength()"
+      (input)="strength.set(lambda.valueAsNumber)"
+    />
+    <span>0 · No penalty</span><span class="right">{{ fmt(limit()) }}</span></label
+  >
+  <label
+    >Elastic Net mix <span class="value">{{ (mix() * 100).toFixed(0) }}% Lasso</span>
+    <input
+      #ratio
+      aria-label="Elastic Net mix"
+      type="range"
+      min="0"
+      max="1"
+      step=".05"
+      [value]="mix()"
+      (input)="mix.set(ratio.valueAsNumber)"
+    />
+    <span>Ridge</span><span class="right">Lasso</span></label
+  >
+</div>
+@if (!source()) {
+  <p>
+    Both scores are mean squared errors (MSE). Lower is better. Validation uses the same 12 fresh
+    deliveries for each method.
+  </p>
+}
+<div class="choices" role="group" aria-label="Choose a method">
+  @for (f of fits(); track f.method) {
+    <button [attr.aria-pressed]="selected() === f.method" (click)="selected.set(f.method)">
+      <b>{{ f.method }}</b>
+      @if (f.converged) {
+        <div>
+          Train MSE <strong>{{ fmt(f.mse) }}</strong>
+        </div>
+        @if (f.validation !== null) {
+          <div>
+            Validation <strong>{{ fmt(f.validation) }}</strong>
+          </div>
+        }
+      } @else {
+        <div>Fit still unstable</div>
+      }
+    </button>
+  }
+</div>
+@if (model.converged) {
+  <h2>{{ model.method }} weights</h2>
+  <p>
+    Compare the original fit in grey with the selected fit in green. Bar length shows the size of
+    the weight. The number gives its sign.
+  </p>
+  @for (term of data().terms.slice(1); track term; let i = $index) {
+    @let before = fits()[0].weights[i + 1];@let after = model.weights[i + 1];
+    <div class="weight">
+      <b>{{ term }}</b>
+      <div class="bars">
+        <div [style.width.%]="(100 * abs(before)) / max()"></div>
+        <div [style.width.%]="(100 * abs(after)) / max()"></div>
+      </div>
+      <span
+        >{{ fmt(before) }} → <strong>{{ fmt(after) }}</strong></span
+      >
+    </div>
+  }
+  <p>Bias {{ fmt(model.weights[0]) }} · Target {{ data().target }}</p>
+  @if (!source()) {
+    <p class="insight" aria-live="polite">
+      @if (strength() === 0) {
+        All four fits agree because the penalty is off.
+      } @else if (model.weights[3] === 0) {
+        The sticker weight is exactly zero. Adding stickers leaves the prediction unchanged.
+      } @else {
+        Adding two stickers changes this model’s prediction by
+        {{ fmt(model.weights[3] * 2) }} minutes.
+      }
+    </p>
+  }
+  <details>
+    <summary>Show the calculation</summary>
+    <p>
+      We minimise half the training MSE plus a penalty on the input weights. L1 is the sum of their
+      absolute values. L2² is the sum of their squares.
+    </p>
+    @switch (model.method) {
+      @case ('Ordinary') {
+        <code>Penalty = 0</code>
+      }
+      @case ('Ridge') {
+        <code>Penalty = λ × L2² ÷ 2</code>
+      }
+      @case ('Lasso') {
+        <code>Penalty = λ × L1</code>
+      }
+      @case ('Elastic Net') {
+        <code>Penalty = λ × ({{ fmt(mix()) }} × L1 + {{ fmt(1 - mix()) }} × L2² ÷ 2)</code>
+      }
+    }
+    <p>
+      Training objective ≈ {{ fmt(model.mse) }} ÷ 2 + {{ fmt(model.penalty) }} =
+      {{ fmt(model.objective) }}
+    </p>
+    <p>
+      The solver adjusts one weight at a time until the changes are tiny. Compare models using
+      errors on fresh observations. The penalty only affects fitting.
+    </p>
+  </details>
+} @else {
+  <p role="alert">
+    The weights did not settle within 3,000 passes. Try a stronger Ridge component.
+  </p>
+}
