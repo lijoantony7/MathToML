@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, computed, afterNextRender, Injector } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Graph } from './graph';
 import { Lab } from './lab';
-import { advance, initial } from '../engine/regression';
+import { advance, initial, trace } from '../engine/regression';
 @Component({
   imports: [RouterLink, Graph],
   template: ` <main>
@@ -10,7 +10,7 @@ import { advance, initial } from '../engine/regression';
       <article>
         <small>INTERACTIVE MACHINE LEARNING</small>
         <h1>See how a line learns.</h1>
-        <p>Follow one training step from five data points to the maths and Python behind it.</p>
+        <p>Start with a familiar equation. See how a computer finds the numbers in it.</p>
         <a class="btn" routerLink="/learn">Start lesson →</a>
       </article>
       <lab-graph [state]="example" [gaps]="false" />
@@ -30,72 +30,110 @@ import { advance, initial } from '../engine/regression';
 export class Home {
   example = advance(initial);
   items = [
-    ['Learn', 'Understand weights and bias.'],
+    ['Learn', 'Start with x and y. See how a line learns.'],
     ['Playground', 'Explore the regression line.'],
     ['Debugger', 'Trace a single Python update.'],
   ];
 }
+const pages = [
+  {
+    name: 'Equation',
+    title: 'What happens when x changes?',
+    intro:
+      'Imagine tickets cost £2 each, plus a £1 booking fee for the whole order. Call the number of tickets x and the total in pounds y.',
+    question: 'If you buy 3 tickets, do you pay £7 or £9?',
+    answer:
+      '£7. Three tickets cost £6. Add the £1 fee once for the whole order. Multiplying the fee by 3 would give £9.',
+  },
+  {
+    name: 'Line',
+    title: 'What do the two numbers do?',
+    intro:
+      'Each extra ticket adds £2. On a graph, moving one step right takes you two steps up. This change is the slope, usually called m.',
+    question: 'What if the booking fee goes up from £1 to £3?',
+    answer:
+      'Every order costs £2 more. The whole line moves up by 2, but each extra ticket still costs £2. The slope stays the same.',
+  },
+  {
+    name: 'ML names',
+    title: 'How does m become a weight?',
+    intro:
+      'We can use the same line to estimate a price. In machine learning, we call the rule a model. The letters change, but the arithmetic stays the same.',
+    question: 'Why put a little hat on y?',
+    answer:
+      'We use y for the price we actually observed and ŷ (“y-hat”) for the model’s estimate. Writing them differently lets us compare them, even when both happen to be £7.',
+  },
+  {
+    name: 'Data',
+    title: 'What if nobody tells us the rule?',
+    intro:
+      'A second seller gives us five totals. We know the number of tickets and the total paid for each order. These pairs of numbers are our training data.',
+    question: 'Can you spot the price per ticket and the fixed fee?',
+    answer:
+      'The totals rise by £2 each time and the value at x = 0 is £0. The rule y = 2x fits every pair, so w = 2 and b = 0. Real prices can be less predictable.',
+  },
+  {
+    name: 'Error',
+    title: 'How far off is a guess?',
+    intro:
+      'Start with both numbers at zero. This line predicts £0 for every order. We subtract the actual total from the prediction to measure the error.',
+    question: 'Why keep the minus sign?',
+    answer:
+      'It tells us the direction. An error of −£6 means the guess is £6 too low. An error of +£6 would mean it is £6 too high.',
+  },
+  {
+    name: 'Loss',
+    title: 'How do we score the whole line?',
+    intro:
+      'A guess £2 too high and another £2 too low would cancel out. Square each error first, then find the average. This score is the mean squared error (MSE).',
+    question: 'Why does a big miss matter so much?',
+    answer:
+      'A £2 miss adds 4 to the sum. A £4 miss adds 16. Doubling the miss gives it four times the influence on this score. A perfect line scores zero.',
+  },
+  {
+    name: 'Update',
+    title: 'Which way should the line move?',
+    intro:
+      'Imagine nudging one number while keeping the other fixed. How quickly does the score change? The two rates of change together form the gradient.',
+    question: 'Why subtract a negative number?',
+    answer:
+      'A negative slope of the score means increasing that number a little lowers the score. Subtracting a negative moves us in that direction. A very large step can overshoot.',
+  },
+  {
+    name: 'Prediction',
+    title: 'Did the new line improve?',
+    intro:
+      'The computer has now adjusted both numbers once. Repeating this process is called training. The dots show actual totals and the line shows predictions.',
+    question: 'For 4 tickets, does the model predict £8 yet?',
+    answer:
+      'It predicts 1.2 × 4 + 0.4 = £5.20. The actual total is £8, so the prediction is £2.80 too low. Another step can bring the line closer.',
+  },
+];
 @Component({
-  imports: [RouterLink],
-  template: ` <main>
-    <small>LESSON 01 / PREDICTIONS</small>
-    <h1>What is a weight?</h1>
-    <section class="split">
-      <article class="card">
-        <h2>The weight controls the slope</h2>
-        <p>
-          When x increases by 1, the prediction changes by the weight w. The bias b tells us where
-          the line crosses the y-axis.
-        </p>
-        <section class="example">
-          <b>Prediction = w × x + b</b>
-          <p>At x = 3, we get 1.2 × 3 + 0.4 = 4.</p>
-        </section>
-        <p>
-          The actual value is 6. Our error is 4 − 6 = −2. A negative error means the line is below
-          the point.
-        </p>
-      </article>
-      <article class="card dark">
-        <small>CHECK YOUR UNDERSTANDING</small>
-        <h2>What happens at x = 4?</h2>
-        <p>Keep w = 1.2 and b = 0.4.</p>
-        @for (a of [4, 5.2, 8]; track a) {
-          <button
-            class="choice"
-            [attr.aria-pressed]="lab.answer() === a"
-            (click)="lab.answer.set(a)"
-          >
-            {{ a }}
-          </button>
-        }
-        <p aria-live="polite">
-          @if (lab.answer() !== null) {
-            {{
-              lab.answer() === 5.2
-                ? 'Correct. 1.2 × 4 + 0.4 = 5.2.'
-                : lab.answer() === 8
-                  ? '8 is the actual value. Try the model formula.'
-                  : 'Try multiplying the weight by 4, then add the bias.'
-            }}
-          }
-        </p>
-        <a class="btn" routerLink="/playground" (click)="lab.example()">Load lesson example →</a>
-        <p class="note">Replaces the current experiment. Use the navigation to keep your work.</p>
-      </article>
-    </section>
-    <article class="card">
-      <small>MULTIPLE LINEAR REGRESSION</small>
-      <h2>What does one more stop cost?</h2>
-      <p>
-        In a sample delivery model, minutes = 5 + 2 × km + 3 × stops. At 2 km, one stop takes 12
-        minutes. Three stops take 18. Holding distance fixed lets us see the extra 3 minutes per
-        stop.
-      </p>
-      <a routerLink="/playground" (click)="lab.multiple.set(true)">Explore multiple inputs →</a>
-    </article>
-  </main>`,
+  imports: [RouterLink, Graph],
+  templateUrl: './lesson.html',
+  styleUrl: './lesson.scss',
 })
 export class Learn {
   lab = inject(Lab);
+  pages = pages;
+  index = signal(0);
+  current = computed(() => pages[this.index()]);
+  shown = signal(false);
+  step = trace(initial);
+  start = initial;
+  private injector = inject(Injector);
+  toggle(answer: HTMLElement) {
+    this.shown.update((open) => !open);
+    if (this.shown())
+      afterNextRender(() => answer.scrollIntoView?.({ block: 'nearest' }), {
+        injector: this.injector,
+      });
+  }
+  go(i: number, heading: HTMLElement) {
+    this.index.set(i);
+    this.shown.set(false);
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView?.({ block: 'start' });
+  }
 }

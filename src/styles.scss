@@ -125,13 +125,6 @@ button:hover:not(:disabled),
 .btn:hover {
   filter: brightness(1.14);
 }
-.choice {
-  display: block;
-  width: 100%;
-  text-align: left;
-  margin-bottom: 8px;
-}
-.choice[aria-pressed='true'],
 .btn {
   background: #d5fa83;
   color: #112e30;

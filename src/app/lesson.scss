@@ -1,0 +1,182 @@
+main {
+  max-width: 1120px;
+  margin: auto;
+  padding-inline: 5%;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+  margin: 16px 0 26px;
+}
+.steps button {
+  padding: 9px 0;
+  color: #476060;
+  background: transparent;
+  border-top: 4px solid #d7e3df;
+  border-radius: 0;
+  font-size: 13px;
+}
+.steps .done {
+  border-color: #007664;
+}
+.steps [aria-current] {
+  background: #e0f4eb;
+  color: #005843;
+  border-color: #007664;
+  border-radius: 0 0 7px 7px;
+}
+.steps span {
+  display: none;
+}
+h1 {
+  font-size: clamp(29px, 4vw, 44px);
+  scroll-margin-top: 150px;
+}
+h1:focus {
+  outline: none;
+}
+p {
+  font-size: 17px;
+  line-height: 1.6;
+}
+.intro {
+  margin-top: 0;
+}
+.formula {
+  font: 600 clamp(26px, 3.3vw, 38px)/1.45 monospace;
+  text-align: center;
+  letter-spacing: -0.055em;
+}
+em,
+strong {
+  font-style: normal;
+  color: #006f60;
+  background: #dcf6eb;
+  border-radius: 5px;
+  padding: 0 3px;
+}
+strong {
+  color: #883b0e;
+  background: #ffebd7;
+}
+.work {
+  font: 600 16px/1.85 monospace;
+  background: #f3f7f5;
+  border-radius: 10px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+aside {
+  align-self: start;
+}
+aside p {
+  color: #d3e4e1;
+  font-size: 16px;
+}
+aside h2 {
+  line-height: 1.28;
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+#answer p {
+  color: white;
+  margin-bottom: 0;
+  border-top: 1px solid #41605e;
+  padding-top: 18px;
+}
+.controls {
+  margin: 20px 0;
+}
+.next {
+  background: #007664;
+  color: white;
+  padding-inline: 19px;
+}
+.notice {
+  font-size: 14px;
+  text-align: right;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  margin-bottom: 0;
+}
+dt {
+  font-weight: 700;
+}
+dd {
+  margin: 0;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  text-align: center;
+}
+.pairs div {
+  background: #e0f4eb;
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: bold;
+  padding: 4px 0;
+}
+.pairs span {
+  display: block;
+  font: 14px monospace;
+  color: #007664;
+  margin-top: 7px;
+}
+.plot {
+  display: block;
+  margin-top: 16px;
+  padding: 10px;
+  background: #112e30;
+  border-radius: 9px;
+}
+details {
+  margin: 16px 0;
+}
+summary {
+  cursor: pointer;
+  color: #006958;
+  font-weight: 600;
+  padding: 8px 0;
+}
+@media (max-width: 850px) {
+  .steps span {
+    display: inline;
+  }
+  .steps b {
+    display: none;
+  }
+  .steps {
+    margin: 10px 0 16px;
+  }
+  h1 {
+    margin-bottom: 16px;
+  }
+  p {
+    font-size: 16px;
+  }
+  .split {
+    gap: 12px;
+  }
+  .work {
+    font-size: 14px;
+  }
+  aside {
+    padding: 18px;
+  }
+  aside h2 {
+    margin: 10px 0;
+  }
+  aside p {
+    margin: 8px 0 14px;
+  }
+}
+@media (max-width: 850px) {
+  #answer {
+    scroll-margin-bottom: calc(85px + env(safe-area-inset-bottom));
+  }
+}

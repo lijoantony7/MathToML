@@ -28,7 +28,6 @@ export class Lab {
   readonly active = computed(
     () => this.history()[this.selected()] ?? trace(this.state(), this.rate(), this.dataset()),
   );
-  readonly answer = signal<number | null>(null);
   reset(start: State = initial) {
     this.start.set(start);
     this.history.set([]);
