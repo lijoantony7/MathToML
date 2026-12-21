@@ -4,6 +4,8 @@ Learn how a regression line moves by following one training step through the gra
 
 **Stage:** development starter. Home, Learn, Playground and Debugger share one five-point regression example. Choose **Start lesson** to move from ticket prices and y = mx + c to predictions, errors and the first training update. Each of the eight steps includes an optional question with a hidden explanation. Load the lesson example on the final step to inspect the same numbers in Playground. Choose **Run Python** to verify a selected step. The [design reference](docs/MathToML-Studio.pdf) covers desktop and phone layouts.
 
+For the planned beginner learning experience, see the [teaching guide](docs/teaching-guide.md) and [sample ticket lesson](docs/ticket-lesson.md).
+
 ## Run locally
 
 Use Node.js 24.15+ within the 24.x line and npm. Run these commands in the project root.
