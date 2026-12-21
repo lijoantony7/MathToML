@@ -1,3 +1,4 @@
+import { MultipleView } from './multiple-view';
 import { PolynomialView } from './polynomial-view';
 import { DatasetManager } from './dataset-manager';
 import { format } from '../engine/dataset';
@@ -30,12 +31,20 @@ import { mse } from '../engine/regression';
       }
     `,
   ],
-  imports: [PolynomialView, DatasetManager, Graph, RouterLink, DecimalPipe],
+  imports: [MultipleView, PolynomialView, DatasetManager, Graph, RouterLink, DecimalPipe],
   template: ` @let s = lab.state();
     <main class="dark studio">
       <div class="row">
-        <h1>{{ degree() ? 'Polynomial regression' : 'Simple linear regression' }}</h1>
-        @if (!degree()) {
+        <h1>
+          {{
+            lab.multiple()
+              ? 'Multiple linear regression'
+              : degree()
+                ? 'Polynomial regression'
+                : 'Simple linear regression'
+          }}
+        </h1>
+        @if (!lab.multiple() && !degree()) {
           <button (click)="lab.train()">Train one step</button>
           <a
             class="btn"
@@ -45,19 +54,32 @@ import { mse } from '../engine/regression';
           >
         }
       </div>
-      <dataset-manager />
+      @if (!lab.multiple()) {
+        <dataset-manager />
+      }
       <div class="row switch" role="group" aria-label="Regression mode">
         <small>MODEL</small>
-        <button [attr.aria-pressed]="degree() === 0" (click)="lab.poly.choose(0)">
+        <button
+          [attr.aria-pressed]="!lab.multiple() && degree() === 0"
+          (click)="lab.multiple.set(false); lab.poly.choose(0)"
+        >
           Train line
         </button>
         @for (d of degrees; track d) {
-          <button [attr.aria-pressed]="degree() === d" (click)="lab.poly.choose(d)">
+          <button
+            [attr.aria-pressed]="!lab.multiple() && degree() === d"
+            (click)="lab.multiple.set(false); lab.poly.choose(d)"
+          >
             Degree {{ d }}
           </button>
         }
+        <button [attr.aria-pressed]="lab.multiple()" (click)="lab.multiple.set(true)">
+          Multiple inputs
+        </button>
       </div>
-      @if (degree()) {
+      @if (lab.multiple()) {
+        <multiple-view />
+      } @else if (degree()) {
         <polynomial-view />
       } @else {
         <section class="split">

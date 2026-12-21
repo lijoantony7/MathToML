@@ -1,6 +1,6 @@
 <main class="studio dark">
   <div class="row">
-    <h1>Degree {{ poly.degree() }} · Step inspector</h1>
+    <h1>{{ multi ? 'Multiple inputs' : 'Degree ' + lab.poly.degree() }} · Step inspector</h1>
     <a class="btn" routerLink="/playground">Back to graph</a>
   </div>
   @if (poly.model(); as m) {
@@ -8,7 +8,9 @@
     <section class="split debug">
       <article class="panel editor">
         <div class="row">
-          <b>polynomial.py</b><small>STEP {{ line() + 1 }} / 7</small>
+          <b>{{ multi ? 'multiple.py' : 'polynomial.py' }}</b><small
+            >STEP {{ line() + 1 }} / 7</small
+          >
         </div>
         @for (code of stages; track code) {
           <button [attr.aria-pressed]="line() === $index" (click)="line.set($index)">
@@ -26,7 +28,7 @@
             }
           </select>
           <select aria-label="Coefficient" #column (change)="term.set(+column.value)">
-            @for (t of poly.terms(); track t) {
+            @for (t of poly.terms(); track $index) {
               <option [value]="$index" [selected]="term() === $index">
                 {{ poly.labels[$index] }} · {{ t }}
               </option>
@@ -35,17 +37,28 @@
         </div>
         <div aria-live="polite">
           <h2>{{ titles[line()] }}</h2>
-          <p>Input {{ fmt(r.x) }} · Target {{ fmt(r.y) }} · {{ m.rows.length }} observations</p>
+          <p>
+            @if ('x' in r) {
+              Input {{ fmt(r.x) }}
+            } @else {
+              Inputs {{ r.values.slice(1).map(fmt).join(', ') }}
+            }
+            · Target {{ fmt(r.y) }} · {{ m.rows.length }} observations
+          </p>
           @switch (line()) {
             @case (0) {
-              <p>
-                {{
-                  m.basis.scaled
-                    ? 'z = 2(x − (' + m.basis.offset + ')) / ' + m.basis.span + ' − 1'
-                    : 'Here z equals x.'
-                }}
-                Each power produces one feature. The first 1 multiplies the bias.
-              </p>
+              @if ('basis' in m) {
+                <p>
+                  {{
+                    m.basis.scaled
+                      ? 'z = 2(x − (' + m.basis.offset + ')) / ' + m.basis.span + ' − 1'
+                      : 'Here z equals x.'
+                  }}
+                  Each power produces one feature. The first 1 multiplies the bias.
+                </p>
+              } @else {
+                <p>Each input comes from a separate column. The leading 1 multiplies the bias.</p>
+              }
               <code>{{ poly.terms().join(', ') }} → {{ r.values.map(fmt).join(', ') }}</code>
             }
             @case (1) {
@@ -93,9 +106,7 @@
             @case (6) {
               <p>Recalculate predictions with the updated weights.</p>
               <code>MSE {{ fmt(m.loss) }} → {{ fmt(m.nextLoss) }}</code>
-              <p>
-                Use zero weights to see a larger change when the fitted curve is already optimal.
-              </p>
+              <p>Use zero weights to see a larger change when the model is already optimal.</p>
             }
           }
         </div>
@@ -190,8 +201,8 @@
           }
         }
         <p class="note">
-          Verify predictions, gradients, the proposed step and both best-fit errors locally.
-          Tolerance is 10⁻¹⁰ × max(1, |reference|). First load is about 13 MB.
+          Check predictions, gradients, updated weights and losses locally. Tolerance is 10⁻¹⁰ ×
+          max(1, |reference|). First load is about 13 MB.
         </p>
         <details>
           <summary>Full Python script</summary>

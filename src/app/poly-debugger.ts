@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Lab } from './lab';
 import { PythonRunner } from './python';
-import { stages, polyProgram } from './poly-python';
+import { stages, multipleStages, multipleProgram, polyProgram } from './poly-python';
 import { format } from '../engine/dataset';
 @Component({
   selector: 'poly-debugger',
@@ -47,10 +47,12 @@ import { format } from '../engine/dataset';
   ],
 })
 export class PolyDebugger {
-  poly = inject(Lab).poly;
+  lab = inject(Lab);
+  multi = this.lab.multiple();
+  poly = this.multi ? this.lab.multi : this.lab.poly;
   python = inject(PythonRunner);
   fmt = format;
-  stages = stages;
+  stages = this.multi ? multipleStages : stages;
   line = signal(0);
   term = signal(1);
   titles = [
@@ -64,7 +66,7 @@ export class PolyDebugger {
   ];
   source = computed(() => {
     const m = this.poly.model();
-    return m ? polyProgram(m) : '';
+    return m ? ('multiple' in m ? multipleProgram(m) : polyProgram(m)) : '';
   });
   sum = computed(
     () => this.poly.model()?.rows.reduce((s, r) => s + r.error * r.values[this.term()], 0) ?? 0,

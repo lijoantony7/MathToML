@@ -84,6 +84,16 @@ export class Home {
         <p class="note">Replaces the current experiment. Use the navigation to keep your work.</p>
       </article>
     </section>
+    <article class="card">
+      <small>MULTIPLE LINEAR REGRESSION</small>
+      <h2>What does one more stop cost?</h2>
+      <p>
+        In a sample delivery model, minutes = 5 + 2 × km + 3 × stops. At 2 km, one stop takes 12
+        minutes. Three stops take 18. Holding distance fixed lets us see the extra 3 minutes per
+        stop.
+      </p>
+      <a routerLink="/playground" (click)="lab.multiple.set(true)">Explore multiple inputs →</a>
+    </article>
   </main>`,
 })
 export class Learn {

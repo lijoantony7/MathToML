@@ -64,3 +64,11 @@ The linear training table compares both gradients, updated weight and bias, and 
 1. Add local progress and exportable experiments.
 
 See [contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md). MIT licensed.
+
+## Multiple linear regression
+
+In Playground choose **Multiple inputs**. The synthetic delivery data follows minutes = 5 + 2 × km + 3 × stops. Compare rows 1 and 2. Both trips cover 2 km, but the second has two extra stops and takes 6 minutes longer. Change the stops weight to 4 and check how the prediction moves above the diagonal.
+
+Choose **Zero weights**, then **Inspect maths**. Select a coefficient to trace its gradient, run Python to check the current predictions and proposed update, and apply or undo a step. Best fit uses least squares on scaled columns and returns coefficients in the original units. Training uses the original features and a conservative automatic rate, so very different input scales can slow learning. The chart shows training data only.
+
+Paste plain comma-separated data with a header, 2–6 numeric input columns, and the numeric target last. Use distinct names beginning with letters, up to 24 characters. Include at least as many rows as columns and at most 500 rows. Values must be within ±1,000,000. Constant or linearly dependent input columns prevent a unique fit. Applying valid data replaces only the multiple-input experiment.

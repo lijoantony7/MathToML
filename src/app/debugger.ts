@@ -69,7 +69,7 @@ import { format } from '../engine/dataset';
     `,
   ],
   template: ` @let h = lab.active(); @let i = lab.line();
-    @if (lab.poly.degree()) {
+    @if (lab.multiple() || lab.poly.degree()) {
       <poly-debugger />
     } @else {
       <main class="dark studio">

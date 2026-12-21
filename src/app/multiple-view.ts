@@ -1,0 +1,79 @@
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { format } from '../engine/dataset';
+import { delivery } from '../engine/multiple';
+import { Lab } from './lab';
+@Component({
+  selector: 'multiple-view',
+  imports: [RouterLink],
+  templateUrl: './multiple-view.html',
+  styles: [
+    `
+      svg {
+        display: block;
+        width: 100%;
+        max-height: 310px;
+        margin: 12px auto;
+      }
+      text {
+        fill: #cfdee5;
+        font: 13px monospace;
+      }
+      label {
+        margin: 16px 0;
+      }
+      input[type='number'] {
+        width: 110px;
+        background: #0e1b23;
+        border: 1px solid #46616f;
+        border-radius: 5px;
+        color: #64e4cc;
+        padding: 5px;
+        height: 32px;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        background: #101c24;
+        color: white;
+        padding: 12px;
+        margin: 12px 0;
+      }
+      summary {
+        cursor: pointer;
+        color: #64e4cc;
+      }
+      .active {
+        background: #254249;
+        color: white;
+      }
+      code {
+        overflow-wrap: anywhere;
+        color: #d5fa83;
+      }
+      .panel {
+        overflow-wrap: anywhere;
+      }
+    `,
+  ],
+})
+export class MultipleView {
+  s = inject(Lab).multi;
+  fmt = format;
+  delivery = delivery;
+  sample = `books,pens,bags,total
+1,2,1,14
+2,1,0,9
+0,3,1,11
+2,2,1,18
+1,1,2,21`;
+  scale = computed(() => {
+    const a = this.s.model().rows.flatMap((r) => [r.y, r.prediction]);
+    const lo = Math.min(...a),
+      hi = Math.max(...a);
+    return { lo, hi, pos: (v: number) => (hi === lo ? 115 : 230 * ((v - lo) / (hi - lo))) };
+  });
+  bound(j: number) {
+    return Math.max(5, Math.abs(this.s.data().coeff[j]) * 2, Math.abs(this.s.model().weights[j]));
+  }
+}

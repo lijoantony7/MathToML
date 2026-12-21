@@ -1,9 +1,12 @@
+import { MultipleSession } from './multiple-session';
 import { PolynomialSession } from './polynomial-session';
 import { Dataset, points, presets, validate, rateLimit } from '../engine/dataset';
 import { computed, Injectable, signal } from '@angular/core';
 import { initial, trace, State } from '../engine/regression';
 @Injectable({ providedIn: 'root' })
 export class Lab {
+  readonly multiple = signal(false);
+  readonly multi = new MultipleSession();
   readonly dataset = signal<Dataset>(points);
   readonly poly = new PolynomialSession(this.dataset);
   readonly name = signal(presets[0].name);
@@ -49,6 +52,7 @@ export class Lab {
     this.line.set(4);
   }
   example() {
+    this.multiple.set(false);
     this.poly.choose(0);
     this.apply(points, presets[0].name);
     this.train();

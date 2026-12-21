@@ -67,3 +67,35 @@ export function expectedPoly(m: PolynomialStep) {
     ],
   };
 }
+
+import { MultipleStep } from '../engine/multiple';
+export const multipleStages = ['F = [[1] + row for row in X]', ...stages.slice(1)];
+export function multipleProgram(m: MultipleStep) {
+  return [
+    'import json',
+    'X = ' + JSON.stringify(m.rows.map((r) => r.values.slice(1))),
+    'y = ' + JSON.stringify(m.rows.map((r) => r.y)),
+    'w = ' + JSON.stringify(m.weights),
+    'n = len(X)',
+    'dot = lambda a,b: sum(u*v for u,v in zip(a,b))',
+    multipleStages[0],
+    'rate = 0.5 / (sum(dot(r,r) for r in F) / n)',
+    ...multipleStages.slice(1),
+    'result = json.dumps([loss,next_loss] + grad + updated + pred)',
+    'print(result)',
+    'result',
+  ].join('\n');
+}
+export function expectedMultiple(m: MultipleStep) {
+  const terms = m.weights.map((_, i) => (i ? 'w' + i : 'b'));
+  return {
+    labels: [
+      'MSE',
+      'Next MSE',
+      ...terms.map((t) => 'Gradient ' + t),
+      ...terms.map((t) => 'Next ' + t),
+      ...m.rows.map((_, i) => 'Prediction ' + (i + 1)),
+    ],
+    values: [m.loss, m.nextLoss, ...m.gradient, ...m.after, ...m.rows.map((r) => r.prediction)],
+  };
+}

@@ -1,3 +1,5 @@
+import { MultipleStep } from '../engine/multiple';
+import { expectedMultiple, multipleProgram } from './poly-python';
 import { PolynomialStep } from '../engine/polynomial';
 import { polyProgram, expectedPoly } from './poly-python';
 import { Injectable, OnDestroy, signal } from '@angular/core';
@@ -25,14 +27,16 @@ export function program(h: Trace) {
     'result',
   ].join('\n');
 }
-export function compare(h: Trace | PolynomialStep, values: number[]) {
+export function compare(h: Trace | PolynomialStep | MultipleStep, values: number[]) {
   const { labels, values: references } =
-    'weights' in h
-      ? expectedPoly(h)
-      : {
-          labels: ['Weight gradient', 'Bias gradient', 'Weight', 'Bias', 'MSE'],
-          values: [h.dw, h.db, h.after.w, h.after.b, h.loss],
-        };
+    'multiple' in h
+      ? expectedMultiple(h)
+      : 'weights' in h
+        ? expectedPoly(h)
+        : {
+            labels: ['Weight gradient', 'Bias gradient', 'Weight', 'Bias', 'MSE'],
+            values: [h.dw, h.db, h.after.w, h.after.b, h.loss],
+          };
   if (
     !Array.isArray(values) ||
     values.length !== references.length ||
@@ -58,10 +62,10 @@ export class PythonRunner implements OnDestroy {
   readonly busy = signal(false);
   readonly message = signal('');
   readonly result = signal<{
-    step: Trace | PolynomialStep;
+    step: Trace | PolynomialStep | MultipleStep;
     rows: ReturnType<typeof compare>;
   } | null>(null);
-  run(h: Trace | PolynomialStep) {
+  run(h: Trace | PolynomialStep | MultipleStep) {
     if (this.busy()) return;
     this.result.set(null);
     this.busy.set(true);
@@ -92,7 +96,9 @@ export class PythonRunner implements OnDestroy {
         () => this.stop('Python timed out. Retry when the connection is ready.'),
         60000,
       );
-      worker.postMessage('weights' in h ? polyProgram(h) : program(h));
+      worker.postMessage(
+        'multiple' in h ? multipleProgram(h) : 'weights' in h ? polyProgram(h) : program(h),
+      );
     } catch {
       fail();
     }
