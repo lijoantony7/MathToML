@@ -13,6 +13,7 @@ The examples are for teaching. Training scores alone cannot predict performance 
 
 ## Maintainer checklist before publishing
 
+- [x] Run the production build, 83 app tests, 3 endpoint tests and [five local browser scenarios](beginner-review.md#repeatable-browser-checks-for-100-rc1) on 1.0.0-rc.1.
 - [ ] Observe a beginner on a real phone using the [review guide](beginner-review.md). Record confusing steps and retest fixes.
 - [ ] Confirm the test page accepts feedback and verify the matching aggregate with the site owner. Keep automated test events out of production.
 - [ ] Review the public history, author details, documentation and third-party licences. Check the MIT licence, security reporting path and contribution instructions on the default branch.
