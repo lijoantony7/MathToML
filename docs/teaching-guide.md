@@ -2,7 +2,7 @@
 
 Write for someone who has never coded, read a graph or studied machine learning. Start with a decision they can make from their own experience. By the end, they should be able to explain a pattern and use it somewhere else.
 
-This guide describes the planned beginner experience. The [sample lesson](ticket-lesson.md) shows how to write it. The current lessons are still being revised.
+The [sample lesson](ticket-lesson.md) illustrates this approach. The 16 beginner stories are in the Learn catalogue. Existing technical labs remain available as optional extensions. See the [review record](beginner-review.md) for testing status.
 
 ## Make the everyday route complete
 

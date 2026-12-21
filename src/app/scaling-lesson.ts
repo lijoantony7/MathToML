@@ -44,7 +44,7 @@ import { units } from '../engine/scaling';
   ],
   template: `<main>
     <div class="row">
-      <small>LESSON 02 / FEATURE SCALING</small><a routerLink="/learn">← Predictions</a>
+      <small>LESSON 02 / FEATURE SCALING</small><a routerLink="/learn/predictions">← Predictions</a>
     </div>
     <h1>Is 2,000 metres further than 2 km?</h1>
     <article class="card">

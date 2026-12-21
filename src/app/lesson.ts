@@ -2,18 +2,74 @@ import { Component, inject, signal, computed, afterNextRender, Injector } from '
 import { RouterLink } from '@angular/router';
 import { Graph } from './graph';
 import { Lab } from './lab';
-import { advance, initial, trace } from '../engine/regression';
+import { initial, trace } from '../engine/regression';
 @Component({
-  imports: [RouterLink, Graph],
+  imports: [RouterLink],
+  styles: [
+    `
+      .mini {
+        padding: 24px;
+        background: #f6faf7;
+        color: #112e30;
+        border-radius: 16px;
+        --accent: #006958;
+      }
+      .mini h2 {
+        margin: 10px 0 20px;
+      }
+      .mini p {
+        font-size: 16px;
+        margin: 14px 0 0;
+      }
+      .times {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .times span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 60px;
+        font: 600 23px monospace;
+        background: #dcefe7;
+        border-radius: 10px;
+      }
+      .times span:last-child {
+        background: #d5fa83;
+      }
+    `,
+  ],
   template: ` <main>
     <section class="hero dark split">
       <article>
         <small>INTERACTIVE MACHINE LEARNING</small>
-        <h1>See how a line learns.</h1>
-        <p>Start with a familiar equation. See how a computer finds the numbers in it.</p>
-        <a class="btn" routerLink="/learn">Start lesson →</a>
+        <h1>How does a computer learn?</h1>
+        <p>
+          Start with a bus ride, a shopping bill and a few guesses. No coding experience needed.
+        </p>
+        <a class="btn" routerLink="/learn">Explore lessons →</a>
       </article>
-      <lab-graph [state]="example" [gaps]="false" />
+      <article class="mini">
+        <small>TRY A QUICK GUESS</small>
+        <h2>When might the next bus arrive?</h2>
+        <div class="times">
+          <span>8:10</span><span>8:20</span><span>8:30</span
+          ><span>{{ open() ? '8:40' : '?' }}</span>
+        </div>
+        <button [attr.aria-expanded]="open()" aria-controls="bus-guess" (click)="open.set(!open())">
+          {{ open() ? 'Hide answer' : 'Reveal answer' }}
+        </button>
+        <div id="bus-guess" aria-live="polite">
+          @if (open()) {
+            <p>
+              8:40 is a good guess. The buses came ten minutes apart. Traffic could change that. You
+              just used a pattern to make a prediction.
+            </p>
+          }
+        </div>
+      </article>
     </section>
     <h2>Choose your starting point</h2>
     <section class="tiles">
@@ -28,11 +84,11 @@ import { advance, initial, trace } from '../engine/regression';
   </main>`,
 })
 export class Home {
-  example = advance(initial);
+  open = signal(false);
   items = [
-    ['Learn', 'Start with x and y. See how a line learns.'],
-    ['Playground', 'Explore the regression line.'],
-    ['Debugger', 'Trace a single Python update.'],
+    ['Learn', 'Make a guess and check it with an example.'],
+    ['Playground', 'Change a model and watch its predictions.'],
+    ['Debugger', 'See how the calculations work in Python.'],
   ];
 }
 const pages = [

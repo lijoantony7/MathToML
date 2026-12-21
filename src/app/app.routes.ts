@@ -1,3 +1,5 @@
+import { Course, StoryPage } from './course/course';
+import { stories } from './course/catalog';
 import { TuningLesson } from './tuning-lesson';
 import { RegularisationLesson } from './regularisation-lesson';
 import { MetricsLesson } from './metrics-lesson';
@@ -9,7 +11,14 @@ import { Playground } from './playground';
 import { DebuggerView } from './debugger';
 export const routes: Routes = [
   { path: 'home', component: Home },
-  { path: 'learn', component: Learn },
+  { path: 'learn', component: Course },
+  ...stories.map((story, index) => ({
+    path: 'learn/story/' + story.id,
+    component: StoryPage,
+    data: { index },
+    title: story.title + ' · MathToML',
+  })),
+  { path: 'learn/predictions', component: Learn },
   { path: 'learn/scaling', component: ScalingLesson },
   { path: 'learn/testing', component: Holdout },
   { path: 'learn/metrics', component: MetricsLesson },

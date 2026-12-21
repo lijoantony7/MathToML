@@ -1,0 +1,77 @@
+<main>
+  <section class="banner dark">
+    <small>LEARN AT YOUR OWN PACE</small>
+    <h1>Start with everyday questions.</h1>
+    <p>Make a guess, change one thing and see what happens. No coding or written answers needed.</p>
+    <div class="row">
+      <span>{{ progress.count() }} of {{ stories.length }} lessons complete</span>
+      <progress
+        aria-label="Completed lessons"
+        [max]="stories.length"
+        [value]="progress.count()"
+      ></progress>
+    </div>
+    @if (progress.resume(); as resume) {
+      <a class="btn" [routerLink]="['/learn/story', resume.id]"
+        >{{ progress.state().last ? 'Continue · ' + resume.title : 'Start here' }} →</a
+      >
+    } @else {
+      <h2>You’ve finished every lesson.</h2>
+      <p>Pick any story below to try it again.</p>
+    }
+  </section>
+  @for (group of [0, 1]; track group) {
+    <h2>{{ group ? 'Putting ideas to work' : 'First steps' }}</h2>
+    <p>
+      {{
+        group
+          ? 'Explore six stories about how computers make and check guesses.'
+          : 'Start here if you’re new to machine learning.'
+      }}
+    </p>
+    <div class="list">
+      @for (item of stories; track item.id; let i = $index) {
+        @if (!!item.lab === !!group) {
+          <a class="entry" [routerLink]="['/learn/story', item.id]">
+            <span class="num">{{ group ? i - 9 : i + 1 }}</span><span
+              ><b>{{ item.title }}</b
+              ><small>{{ item.topic }}</small></span
+            >
+            @if (progress.state().places[item.id]?.done) {
+              <strong class="completed">✓ Done</strong>
+            } @else {
+              <strong aria-hidden="true">→</strong>
+            }
+          </a>
+        }
+      }
+    </div>
+  }
+
+  <details>
+    <summary>Open a technical lab directly</summary>
+    @for (s of stories; track s.id) {
+      @if (s.lab) {
+        <a class="extra" [routerLink]="s.lab">{{ s.topic }} →</a>
+      }
+    }
+  </details>
+  <details>
+    <summary>Manage progress</summary>
+    <p>
+      {{
+        progress.temporary()
+          ? 'Storage is unavailable. Progress lasts until you refresh this tab.'
+          : 'This browser saves lesson steps, experiment values and completion on this device.'
+      }}
+      Your Playground experiments are separate.
+    </p>
+    @if (confirm()) {
+      <p>Clear progress for all 16 lessons on this device?</p>
+      <button (click)="progress.clear(); confirm.set(false)">Yes, clear progress</button>
+      <button class="plain" (click)="confirm.set(false)">Cancel</button>
+    } @else {
+      <button (click)="confirm.set(true)">Reset progress</button>
+    }
+  </details>
+</main>

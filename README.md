@@ -1,10 +1,17 @@
 # MathToML
 
-Learn how a regression line moves by following one training step through the graph, the maths and the corresponding Python.
+Learn how computers make predictions through everyday decisions. Start with a bus timetable, explore 10 foundation stories and try six more stories linked to the regression labs.
 
-**Stage:** development starter. Home, Learn, Playground and Debugger share one five-point regression example. Choose **Start lesson** to move from ticket prices and y = mx + c to predictions, errors and the first training update. Each of the eight steps includes an optional question with a hidden explanation. Load the lesson example on the final step to inspect the same numbers in Playground. Choose **Run Python** to verify a selected step. The [design reference](docs/MathToML-Studio.pdf) covers desktop and phone layouts.
+## Start learning
 
-For the planned beginner learning experience, see the [teaching guide](docs/teaching-guide.md) and [sample ticket lesson](docs/ticket-lesson.md).
+Choose **Explore lessons → Start here**. Each story opens with a private guess. Reveal or skip the answer, try a change, then use the idea in a different situation. No typing or programming knowledge is needed.
+
+- **Everyday** is the default. In **Try it**, select **Maths** or **Python** to see the current example worked through. These code examples are for reading. The full Debugger runs Python.
+- **What does that mean?** explains the current terms. **Browse all words** searches the glossary.
+- **Finish lesson** marks a story complete. The course saves your current step, experiment value and completed lessons in local storage on this browser. Use **Learn → Manage progress** to clear it. When storage is unavailable, progress only lasts in the open tab. Playground experiments remain separate.
+- **Learn → Open a technical lab directly** keeps all six technical lessons available. The predictions lab includes the original five-point example with eight steps.
+
+See the [teaching guide](docs/teaching-guide.md), [sample lesson](docs/ticket-lesson.md) and [usability checks and volunteer script](docs/beginner-review.md).
 
 ## Run locally
 
@@ -77,7 +84,7 @@ Paste plain comma-separated data with a header, 2–6 numeric input columns, and
 
 ## Lesson 02 · Feature scaling
 
-Choose **Learn → 02 · Feature scaling → Compare six deliveries**. A journey measured in kilometres or metres introduces the connection between units and weights. In **Multiple inputs**, choose Original, Min–max normalisation or Z-score standardisation. The original measurements and target stay unchanged. Switching scales converts both the fitted equation and edit history, so predictions agree up to floating-point precision.
+Choose **Learn → Open a technical lab directly → Comparing different units → Compare six deliveries**. A journey measured in kilometres or metres introduces the connection between units and weights. In **Multiple inputs**, choose Original, Min–max normalisation or Z-score standardisation. The original measurements and target stay unchanged. Switching scales converts both the fitted equation and edit history, so predictions agree up to floating-point precision.
 
 For each feature, min–max uses (x − minimum) / range. Z-score uses (x − mean) / population standard deviation. The bias column stays at 1. Inspect maths shows the selected observation and the Python check recomputes each transformation from raw values.
 
@@ -85,7 +92,7 @@ For each feature, min–max uses (x − minimum) / range. Z-score uses (x − me
 
 ## Lesson 03 · Train and test
 
-Choose **Learn → 03 · Train and test** or **Train and test** in Playground. This self-contained lesson uses simulated measurements with a quadratic trend and fixed noise. It leaves your existing Playground experiments unchanged.
+Choose **Learn → Open a technical lab directly → Checking a guess fairly** or **Train and test** in Playground. This self-contained lesson uses simulated measurements with a quadratic trend and fixed noise. It leaves your existing Playground experiments unchanged.
 
 Fit a line, a quadratic and a cubic to 4, 7 or 10 practice points. Each larger set keeps the earlier examples. Guess which model will predict new values best, then reveal five validation points. Select one model and test it on five separate observations. Expand **See the maths** to check each squared error. Changing the training size resets the validation reveal. The test score locks the controls until replay.
 
@@ -93,7 +100,7 @@ The three groups have distinct inputs. Only the training rows determine the coef
 
 ## Lesson 04 · Model scores
 
-Choose **Learn → 04 · Model scores**. Two apps predict the same five delivery times. Guess which app you would trust, reveal the results, then move the last prediction from an exact estimate to a 30-minute miss. Select MAE, MSE, RMSE or R² to see the calculation.
+Choose **Learn → Open a technical lab directly → Comparing mistakes**. Two apps predict the same five delivery times. Guess which app you would trust, reveal the results, then move the last prediction from an exact estimate to a 30-minute miss. Select MAE, MSE, RMSE or R² to see the calculation.
 
 At the default 10-minute miss, Model B has lower MAE (2 versus 3 minutes). Model A has lower RMSE (3 versus about 4.47 minutes) because squaring gives large misses more influence. R² compares the total squared error to the squared error of predicting the observed mean on the same rows. It can be negative and is undefined for constant targets.
 
@@ -101,7 +108,7 @@ The same four measures update as you change parameters in the linear, polynomial
 
 ## Lesson 05 · Regularisation
 
-Choose **Learn → 05 · Regularisation**. Guess whether parcel stickers affect travel time, then compare ordinary regression, Ridge, Lasso and Elastic Net. Eight synthetic training trips contain a coincidental sticker effect. The twelve validation trips follow the underlying distance and stop rule. The same training means and population standard deviations transform both sets. The example is designed to illustrate shrinkage and feature selection. A zero coefficient alone cannot establish causality.
+Choose **Learn → Open a technical lab directly → Spotting misleading clues**. Guess whether parcel stickers affect travel time, then compare ordinary regression, Ridge, Lasso and Elastic Net. Eight synthetic training trips contain a coincidental sticker effect. The twelve validation trips follow the underlying distance and stop rule. The same training means and population standard deviations transform both sets. The example is designed to illustrate shrinkage and feature selection. A zero coefficient alone cannot establish causality.
 
 The solver minimises MSE / 2 + λ × (α × sum of absolute weights + (1 − α) × sum of squared weights / 2). The bias is unpenalised. Ridge uses α = 0, Lasso uses α = 1, and Elastic Net lets you adjust the mix. At λ = 0 all four use the ordinary least-squares fit. With the default λ = 1, Lasso changes the standardised weights from [4, 3, 1] to [3, 2, 0]. At λ = 4 it predicts the mean of 19 minutes for every trip.
 
@@ -109,7 +116,7 @@ Under **Playground → Multiple inputs → Compare regularisation**, the same co
 
 ## Lesson 06 · Cross-validation and hyperparameter tuning
 
-Choose **Learn → 06 · Cross-validation**. Start with five folds and Ridge. Guess which of the eight penalty strengths will perform best on average. Switch rounds to see which rows were held out. Reveal the average scores, then refit the winning setting on all 20 simulated practice deliveries before scoring five separate test rows. Replays reuse the test data and are for practice only.
+Choose **Learn → Open a technical lab directly → Checking more than once**. Start with five folds and Ridge. Guess which of the eight penalty strengths will perform best on average. Switch rounds to see which rows were held out. Reveal the average scores, then refit the winning setting on all 20 simulated practice deliveries before scoring five separate test rows. Replays reuse the test data and are for practice only.
 
 The lab uses a reproducible shuffle. Each row is held out exactly once. Each round learns its means, standard deviations and coefficients from training rows alone. The lowest unweighted mean of the fold MSEs wins, with ties going to the first penalty in increasing order. Elastic Net uses an equal mix of L1 and L2. The selection is limited to the displayed grid and the chosen algorithm.
 
