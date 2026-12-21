@@ -21,7 +21,8 @@ describe('Regression lab', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const f = TestBed.createComponent(Playground);
     f.detectChanges();
-    const [step, reset] = f.nativeElement.querySelectorAll('button');
+    const step = f.nativeElement.querySelector('.studio > .row button');
+    const reset = f.nativeElement.querySelector('.split button');
     step.click();
     f.detectChanges();
     expect(f.nativeElement.textContent).toContain('2.72');

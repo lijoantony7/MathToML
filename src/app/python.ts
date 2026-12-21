@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy, signal } from '@angular/core';
-import { points, trace } from '../engine/regression';
+import { trace } from '../engine/regression';
 type Trace = ReturnType<typeof trace>;
 export const lines = [
   'pred = [w*t + b for t in x]',
@@ -12,8 +12,8 @@ export const lines = [
 export function program(h: Trace) {
   return [
     'import json',
-    'x = ' + JSON.stringify(points.map((p) => p.x)),
-    'y = ' + JSON.stringify(points.map((p) => p.y)),
+    'x = ' + JSON.stringify(h.data.map((p) => p.x)),
+    'y = ' + JSON.stringify(h.data.map((p) => p.y)),
     'n = len(x)',
     'w, b, rate = ' + [h.before.w, h.before.b, h.rate].join(', '),
     ...lines,

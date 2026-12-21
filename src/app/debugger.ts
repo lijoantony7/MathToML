@@ -2,7 +2,7 @@ import { PythonRunner, lines, program } from './python';
 import { Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Lab } from './lab';
-import { points } from '../engine/regression';
+import { format } from '../engine/dataset';
 @Component({
   imports: [RouterLink],
   providers: [PythonRunner],
@@ -215,14 +215,13 @@ export class DebuggerView {
   python = inject(PythonRunner);
   source = computed(() => program(this.lab.active()));
   matches = computed(() => this.python.result()?.rows.every((row) => row.match));
-  fmt = (n: number) =>
-    n !== 0 && Math.abs(n) < 0.0001 ? n.toExponential(2) : String(+n.toFixed(5));
+  fmt = format;
   rows = computed(() => {
     const h = this.lab.active();
     return [
-      { name: 'x', values: points.map((p) => p.x) },
-      { name: 'Actual', values: points.map((p) => p.y) },
-      { name: 'Predicted', values: points.map((p) => h.before.w * p.x + h.before.b) },
+      { name: 'x', values: h.data.map((p) => p.x) },
+      { name: 'Actual', values: h.data.map((p) => p.y) },
+      { name: 'Predicted', values: h.data.map((p) => h.before.w * p.x + h.before.b) },
       { name: 'Error', values: h.e },
       { name: 'Error × x', values: h.products },
     ];
@@ -236,8 +235,10 @@ export class DebuggerView {
     ];
   });
   details = computed(() => {
-    const { before: s, after: a, rate, e, products, dw, db } = this.lab.active(),
+    const { before: s, after: a, rate, data, e, products, dw, db } = this.lab.active(),
       f = this.fmt;
+    const j = Math.min(3, data.length - 1),
+      { x, y } = data[j];
     const grad = (v: number[], g: number) =>
       '2 × (' + f(v.reduce((x, y) => x + y, 0)) + ' / ' + v.length + ') = ' + f(g);
     const update = (v: number, g: number, n: number) =>
@@ -250,14 +251,18 @@ export class DebuggerView {
           : 'Subtracting a positive gradient decreases this parameter.';
     return [
       [
-        'Predict at x = 3',
-        f(s.w) + ' × 3 + (' + f(s.b) + ') = ' + f(3 * s.w + s.b),
-        'Use the starting weight and bias for all five points.',
+        'Predict at x = ' + f(x),
+        f(s.w) + ' × ' + f(x) + ' + (' + f(s.b) + ') = ' + f(x * s.w + s.b),
+        'Use the starting weight and bias for all ' + data.length + ' points.',
       ],
       [
         'Find the signed error',
-        f(3 * s.w + s.b) + ' − 6 = ' + f(e[3]),
-        'At x = 3 the actual value is 6. A negative error means the prediction is too low.',
+        f(x * s.w + s.b) + ' − (' + f(y) + ') = ' + f(e[j]),
+        'At x = ' +
+          f(x) +
+          ' the actual value is ' +
+          f(y) +
+          '. A negative error means the prediction is too low.',
       ],
       [
         'Weight gradient',

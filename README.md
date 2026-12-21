@@ -27,6 +27,23 @@ Use x = [0, 1, 2, 3, 4] and y = [0, 2, 4, 6, 8]. Start with weight and bias zero
 
 Both gradients use the same starting predictions. The weight gradient is −24 and the bias gradient is −8.
 
+## Try your own data
+
+Open **Playground → Manage data**. Load one of four presets, enter numbers manually or import a CSV like this one.
+
+```csv
+x,y
+-2,-3
+1,3
+1,4
+```
+
+Use 2–500 rows, two comma-separated numeric columns, an optional x,y header and a file up to 1 MB. Values must be between −1,000,000 and 1,000,000. Repeated x values are fine if there are at least two distinct inputs. Files stay in memory in this tab.
+
+Preview changes, then choose **Apply dataset** to start from zero and clear the old training history. **Cancel** keeps the current experiment. **Reset experiment** keeps the applied data. Loading the lesson example restores the original five points. Reloading the page clears the session.
+
+To reduce divergence, the learning rate is capped at min(0.14, 0.98 / (1 + mean(x²))). Large inputs may still train slowly. The quadratic preset illustrates the limitations of fitting a straight line.
+
 ## Verify a step in Python
 
 In Debugger, choose a recorded step or preview the first one. Expand **Full Python script** to see the exact inputs and six operations. **Run Python** loads Pyodide in a local module worker on demand (about 13 MB before compression). The app serves these files from the installed npm package. No Python installation, CDN or API key is needed. Stop terminates the worker. Leaving Debugger also frees the runtime.
@@ -35,6 +52,6 @@ The table compares both gradients, updated weight and bias, and post-update MSE.
 
 ## Roadmap
 
-1. Add custom datasets, local progress and exportable experiments.
+1. Add local progress and exportable experiments.
 
 See [contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md). MIT licensed.

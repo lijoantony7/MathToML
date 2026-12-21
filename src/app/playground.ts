@@ -1,3 +1,5 @@
+import { DatasetManager } from './dataset-manager';
+import { format } from '../engine/dataset';
 import { Component, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -5,7 +7,7 @@ import { Graph } from './graph';
 import { Lab } from './lab';
 import { mse } from '../engine/regression';
 @Component({
-  imports: [Graph, RouterLink, DecimalPipe],
+  imports: [DatasetManager, Graph, RouterLink, DecimalPipe],
   template: ` @let s = lab.state();
     <main class="dark studio">
       <div class="row">
@@ -18,16 +20,18 @@ import { mse } from '../engine/regression';
           >{{ s.step ? 'Inspect step ' + s.step : 'Preview step 1' }} →</a
         >
       </div>
+      <dataset-manager />
       <section class="split">
         <article class="panel">
           <div class="row">
             <small>MODEL FIT</small><span>● Actual</span><span class="teal">━ Prediction</span
             ><span class="gold">┊ Error</span>
           </div>
-          <lab-graph [state]="s" />
+          <lab-graph [data]="lab.dataset()" [state]="s" />
           <p aria-live="polite">
-            Step {{ s.step }} · MSE {{ loss(s) | number: '1.0-6' }} · Prediction at x = 3 is
-            {{ s.w * 3 + s.b | number: '1.0-4' }}
+            Step {{ s.step }} · MSE {{ fmt(loss(s, lab.dataset())) }} · Prediction at x =
+            {{ fmt(lab.sample().x) }} is
+            {{ fmt(s.w * lab.sample().x + s.b) }}
           </p>
         </article>
         <article class="panel">
@@ -39,11 +43,11 @@ import { mse } from '../engine/regression';
           @for (ctrl of controls; track ctrl.key) {
             @let v = ctrl.key === 'rate' ? lab.rate() : s[ctrl.key];
             <label
-              >{{ ctrl.name }} <output>{{ v | number: '1.0-4' }}</output>
+              >{{ ctrl.name }} <output>{{ fmt(v) }}</output>
               <input
                 type="range"
-                [min]="min(ctrl.low, v)"
-                [max]="max(ctrl.high, v)"
+                [min]="ctrl.key === 'rate' ? lab.limit() / 1000 : min(ctrl.low, v)"
+                [max]="ctrl.key === 'rate' ? lab.limit() : max(ctrl.high, v)"
                 step="any"
                 [value]="v"
                 (input)="lab.edit(ctrl.key, +slider.value)"
@@ -51,7 +55,8 @@ import { mse } from '../engine/regression';
             /></label>
           }
           <p class="note">
-            Moving weight or bias starts a new history. Rate changes apply to future steps.
+            Moving weight or bias starts a new history. The rate limit adjusts to your data. Rate
+            changes apply to future steps.
           </p>
           <button (click)="lab.reset()">Reset experiment</button>
         </article>
@@ -81,14 +86,14 @@ import { mse } from '../engine/regression';
                 <td>{{ h.after.w | number: '1.0-4' }}</td>
                 <td>{{ h.after.b | number: '1.0-4' }}</td>
                 <td>{{ h.loss | number: '1.0-5' }}</td>
-                <td>{{ h.rate | number: '1.0-4' }}</td>
+                <td>{{ fmt(h.rate) }}</td>
               </tr>
             }
             <tr>
               <td>Start</td>
               <td>{{ lab.start().w | number: '1.0-4' }}</td>
               <td>{{ lab.start().b | number: '1.0-4' }}</td>
-              <td>{{ loss(lab.start()) | number: '1.0-5' }}</td>
+              <td>{{ loss(lab.start(), lab.dataset()) | number: '1.0-5' }}</td>
               <td>—</td>
             </tr>
           </tbody>
@@ -99,6 +104,7 @@ import { mse } from '../engine/regression';
 export class Playground {
   lab = inject(Lab);
   loss = mse;
+  fmt = format;
   min = Math.min;
   max = Math.max;
   abs = Math.abs;
