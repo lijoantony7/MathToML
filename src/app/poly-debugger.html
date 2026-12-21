@@ -1,0 +1,223 @@
+<main class="studio dark">
+  <div class="row">
+    <h1>{{ multi ? 'Multiple inputs' : 'Degree ' + lab.poly.degree() }} · Step inspector</h1>
+    <a class="btn" routerLink="/playground">Back to graph</a>
+  </div>
+  @if (poly.model(); as m) {
+    @let r = m.rows[poly.selected()];@let j = term();
+    <section class="split debug">
+      <article class="panel editor">
+        <div class="row">
+          <b>{{ multi ? 'multiple.py' : 'polynomial.py' }}</b><small
+            >STEP {{ line() + 1 }} / 7</small
+          >
+        </div>
+        @for (code of stages; track code) {
+          <button [attr.aria-pressed]="line() === $index" (click)="line.set($index)">
+            {{ $index + 1 }} {{ code }}
+          </button>
+        }
+      </article>
+      <article class="panel">
+        <div class="row">
+          <select aria-label="Data row" #row (change)="poly.selected.set(+row.value)">
+            @for (item of m.rows; track $index) {
+              <option [value]="$index" [selected]="poly.selected() === $index">
+                Row {{ $index + 1 }}
+              </option>
+            }
+          </select>
+          <select aria-label="Coefficient" #column (change)="term.set(+column.value)">
+            @for (t of poly.terms(); track $index) {
+              <option [value]="$index" [selected]="term() === $index">
+                {{ poly.labels[$index] }} · {{ t }}
+              </option>
+            }
+          </select>
+        </div>
+        <div aria-live="polite">
+          <h2>{{ titles[line()] }}</h2>
+          <p>
+            @if ('x' in r) {
+              Input {{ fmt(r.x) }}
+            } @else {
+              Inputs {{ r.values.slice(1).map(fmt).join(', ') }}
+            }
+            · Target {{ fmt(r.y) }} · {{ m.rows.length }} observations
+          </p>
+          @switch (line()) {
+            @case (0) {
+              @if ('basis' in m) {
+                <p>
+                  {{
+                    m.basis.scaled
+                      ? 'z = 2(x − (' + m.basis.offset + ')) / ' + m.basis.span + ' − 1'
+                      : 'Here z equals x.'
+                  }}
+                  Each power produces one feature. The first 1 multiplies the bias.
+                </p>
+              } @else {
+                <p>{{ m.basisInfo.mode }} inputs. The leading 1 multiplies the bias.</p>
+                @if (m.basisInfo.mode !== 'Original' && j > 0) {
+                  <p>
+                    {{ poly.terms()[j] }} = ({{ fmt(m.original[poly.selected()].values[j]) }} − ({{
+                      fmt(m.basisInfo.offset[j])
+                    }})) ÷ {{ fmt(m.basisInfo.divisor[j]) }} ≈ {{ fmt(r.values[j]) }}
+                  </p>
+                }
+              }
+              <code>{{ poly.terms().join(', ') }} → {{ r.values.map(fmt).join(', ') }}</code>
+            }
+            @case (1) {
+              <code>
+                @for (v of r.values; track $index) {
+                  {{ $index ? ' + ' : '' }}({{ fmt(v) }} × {{ fmt(m.weights[$index]) }})
+                }
+                = {{ fmt(r.prediction) }}</code
+              >
+            }
+            @case (2) {
+              <code>{{ fmt(r.prediction) }} − ({{ fmt(r.y) }}) = {{ fmt(r.error) }}</code>
+              <p>A positive error means the prediction is above the observation.</p>
+            }
+            @case (3) {
+              <p>
+                Square every error and take the mean. This row contributes
+                {{ fmt((r.error * r.error) / m.rows.length) }}.
+              </p>
+              <code
+                >{{ fmt(m.loss * m.rows.length) }} / {{ m.rows.length }} = {{ fmt(m.loss) }}</code
+              >
+            }
+            @case (4) {
+              <p>
+                Multiply each error by its {{ poly.terms()[j] }} feature. This row contributes
+                {{ fmt(r.error * r.values[j]) }} to the sum.
+              </p>
+              <code
+                >∂MSE/∂{{ poly.labels[j] }} = 2 × ({{ fmt(sum()) }}) / {{ m.rows.length }} =
+                {{ fmt(m.gradient[j]) }}</code
+              >
+            }
+            @case (5) {
+              <p>
+                Update every coefficient using the same starting errors. The rate limits the size of
+                the step for this dataset.
+              </p>
+              <code
+                >{{ poly.labels[j] }} = {{ fmt(m.weights[j]) }} − {{ fmt(m.rate) }} × ({{
+                  fmt(m.gradient[j])
+                }}) = {{ fmt(m.after[j]) }}</code
+              >
+            }
+            @case (6) {
+              <p>Recalculate predictions with the updated weights.</p>
+              <code>MSE {{ fmt(m.loss) }} → {{ fmt(m.nextLoss) }}</code>
+              <p>Use zero weights to see a larger change when the model is already optimal.</p>
+            }
+          }
+        </div>
+        <div class="actions">
+          <button [disabled]="line() === 0" (click)="line.set(line() - 1)">Previous line</button
+          ><button [disabled]="line() === 6" (click)="line.set(line() + 1)">Next line</button>
+        </div>
+      </article>
+      <article class="panel">
+        <small>WATCH / PROPOSED UPDATE</small>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Term</th>
+                <th>Before</th>
+                <th>Gradient</th>
+                <th>After</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (w of m.weights; track $index; let k = $index) {
+                <tr>
+                  <th>{{ poly.labels[k] }}</th>
+                  <td>{{ fmt(w) }}</td>
+                  <td>{{ fmt(m.gradient[k]) }}</td>
+                  <td>{{ fmt(m.after[k]) }}</td>
+                </tr>
+              }
+              <tr>
+                <th>MSE</th>
+                <td>{{ fmt(m.loss) }}</td>
+                <td>—</td>
+                <td>{{ fmt(m.nextLoss) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button class="btn" [disabled]="python.busy()" (click)="poly.train()">Apply step</button>
+          <button [disabled]="python.busy() || !poly.edits().length" (click)="poly.undo()">
+            Undo
+          </button>
+          <button [disabled]="python.busy()" (click)="poly.zero()">Zero weights</button>
+          <button [disabled]="python.busy()" (click)="poly.reset()">Best fit</button>
+        </div>
+        <p class="note">Line controls explain the current preview. Apply step updates the graph.</p>
+      </article>
+      <article class="panel">
+        <div class="row">
+          <small>PYTHON VERIFICATION</small>
+          @if (python.busy()) {
+            <button (click)="python.stop()">Stop Python</button>
+          } @else {
+            <button class="btn" (click)="python.run(m)">Run Python</button>
+          }
+        </div>
+        <p role="status">
+          {{ python.message() }}
+          @if (python.result(); as result) {
+            @if (result.step === m) {
+              {{ count() }} of {{ result.rows.length }} values match
+            }
+          }
+        </p>
+        @if (python.result(); as result) {
+          @if (result.step === m) {
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Value</th>
+                    <th>TypeScript</th>
+                    <th>Python</th>
+                    <th>Check</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (check of result.rows; track check.label) {
+                    <tr>
+                      <th>{{ check.label }}</th>
+                      <td>{{ fmt(check.expected) }}</td>
+                      <td>{{ fmt(check.actual) }}</td>
+                      <td [class]="check.match ? 'teal' : 'gold'">
+                        {{ check.match ? 'Match' : check.delta.toExponential(2) }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+        <p class="note">
+          Check predictions, gradients, updated weights and losses locally. Tolerance is 10⁻¹⁰ ×
+          max(1, |reference|). First load is about 13 MB.
+        </p>
+        <details>
+          <summary>Full Python script</summary>
+          <pre>{{ source() }}</pre>
+        </details>
+      </article>
+    </section>
+  } @else {
+    <p>Choose a lower degree or add more distinct x values in Playground.</p>
+  }
+</main>

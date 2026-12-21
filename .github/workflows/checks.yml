@@ -17,5 +17,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node --test hosting/feedback.test.mjs
       - run: npm test -- --watch=false
       - run: npm run build

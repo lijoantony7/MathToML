@@ -1,0 +1,136 @@
+<div class="row">
+  <small>CHOOSE A MODEL</small>
+  @for (m of methods; track m) {
+    <button [attr.aria-pressed]="method() === m" [disabled]="locked()" (click)="change(m, k())">
+      {{ m }}
+    </button>
+  }
+</div>
+@if (method() === 'Elastic Net') {
+  <p>Elastic Net uses a fixed 50% Lasso and 50% Ridge mix. Only λ changes.</p>
+}
+<div class="row">
+  <small>NUMBER OF FOLDS</small>
+  @for (n of counts; track n) {
+    <button [attr.aria-pressed]="k() === n" [disabled]="locked()" (click)="change(method(), n)">
+      {{ n }}
+    </button>
+  }
+</div>
+@if (run().error; as message) {
+  <p role="alert">{{ message }}</p>
+}
+@if (run().folds; as folds) {
+  @let current = folds[round()];@let result = run().result!;
+  <h2>Round {{ round() + 1 }} of {{ k() }}</h2>
+  <p>
+    Choose a round to move the mock exam to another group. Every row takes a turn in validation.
+  </p>
+  <div class="folds" role="group" aria-label="Validation round">
+    @for (f of folds; track $index) {
+      <button [attr.aria-pressed]="round() === $index" (click)="round.set($index)">
+        <b>{{ $index + 1 }}</b><span>{{ round() === $index ? 'Validate' : 'Train' }}</span
+        ><span>{{ f.check.length }} rows</span>
+      </button>
+    }
+  </div>
+  <p>
+    {{ current.train.length }} training rows · {{ current.check.length }} validation rows
+    @if (!source()) {
+      · 5 final test rows kept separate
+    }
+  </p>
+  <details>
+    <summary>Which rows are in this round?</summary>
+    <p>Training rows {{ current.train.map(number).join(', ') }}</p>
+    <p>Validation rows {{ current.check.map(number).join(', ') }}</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Row</th>
+            @for (name of data().terms.slice(1); track name) {
+              <th>{{ name }}</th>
+            }
+            <th>{{ data().target }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (id of current.check; track id) {
+            <tr>
+              <td>{{ id + 1 }}</td>
+              @for (v of data().rows[id].values.slice(1); track $index) {
+                <td>{{ v }}</td>
+              }
+              <td>{{ data().rows[id].y }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <h2>Which penalty would you choose?</h2>
+  <p>
+    Lower mean squared error (MSE) is better. Guess whether the lowest error in this round will also
+    win on average.
+  </p>
+  <div class="score">
+    <small>λ</small><small>ROUND {{ round() + 1 }}</small
+    ><small>MEAN MSE</small>
+  </div>
+  @for (r of result.ranked; track r.lambda) {
+    <div class="score" [class.best]="revealed() && r === result.best">
+      <b>{{ r.lambda }}</b>
+      <span>{{ fmt(r.losses[round()]) }}</span>
+      <span>{{ revealed() ? fmt(r.mean) : '—' }}</span>
+    </div>
+  }
+  @if (!revealed()) {
+    <button class="btn action" (click)="revealed.set(true)">Reveal all {{ k() }} rounds →</button>
+  } @else {
+    <article aria-live="polite">
+      <h2>{{ method() }} · λ = {{ result.best.lambda }}</h2>
+      <p>
+        Round {{ round() + 1 }} alone favours λ = {{ run().winners![round()].lambda }}.
+        @if (run().winners![round()].lambda !== result.best.lambda) {
+          That choice changes when we include the other rounds.
+        } @else {
+          This round agrees with the overall choice.
+        }
+      </p>
+      <p>
+        This setting has the lowest average validation error among the eight values tested. Every
+        round counts equally. We fitted {{ k() * result.ranked.length }} models using identical
+        groups for every setting.
+      </p>
+      <code
+        >({{ result.best.losses.map(fmt).join(' + ') }}) ÷ {{ k() }} ≈
+        {{ fmt(result.best.mean) }}</code
+      >
+      @if (source()) {
+        <p>
+          This uses all your rows for cross-validation. Keep independent test data for a final
+          evaluation.
+        </p>
+      } @else if (final(); as exam) {
+        <h2>Final test MSE · {{ fmt(exam.mse) }}</h2>
+        <p>
+          We fitted {{ method() }} again on all 20 practice rows with λ = {{ result.best.lambda }}.
+          We then predicted five unseen deliveries. The test score can differ from the average
+          because the trips and the fitted weights differ.
+        </p>
+        <p>Replay uses the same five test rows. Treat another attempt as practice.</p>
+        <button (click)="locked.set(false); change('Ridge', 5)">Replay lesson</button>
+      } @else {
+        <p>
+          Ready for the final exam? This locks the model and penalty, then fits the model on all 20
+          practice deliveries.
+        </p>
+        <button class="btn" (click)="locked.set(true)">Refit and reveal test score →</button>
+      }
+    </article>
+  }
+}
+@if (source()) {
+  <p><a routerLink="/learn/tuning">How does cross-validation work? →</a></p>
+}

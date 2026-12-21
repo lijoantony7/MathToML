@@ -1,0 +1,181 @@
+<main>
+  <div class="row">
+    <small>LESSON 03 / TRAIN AND TEST</small><a routerLink="/learn/scaling">← Feature scaling</a>
+  </div>
+  <h1>Would you pass a different exam?</h1>
+  <p>
+    You’ve memorised every answer on a practice sheet. How can you tell whether you understand the
+    method?
+  </p>
+  <details class="hint">
+    <summary>Think first · Would you repeat the sheet or try new questions?</summary>
+    <p>
+      Try new questions. A model also needs to make good predictions on examples it hasn’t seen. We
+      call that ability <b>generalisation</b>.
+    </p>
+  </details>
+  <p>
+    First split the examples into a <b>training set</b> for practice and a <b>test set</b> for the
+    final exam. Since we also want to choose between three models, we reserve a third group for a
+    mock exam called <b>validation</b>.
+  </p>
+  <section class="tiles">
+    <article>
+      <small>01 / PRACTISE</small><b>{{ size() }} training points</b>Fit each curve to these
+      examples.
+    </article>
+    <article [class.lit]="checks()">
+      <small>02 / MOCK EXAM</small><b>5 validation points</b>Compare curves on fresh examples.
+    </article>
+    <article [class.lit]="final()">
+      <small>03 / FINAL EXAM</small><b>5 test points</b>Score your chosen curve once.
+    </article>
+  </section>
+  <section class="dark studio">
+    <div class="row">
+      <small>TRAINING POINTS</small>
+      @for (n of sizes; track n) {
+        <button [disabled]="!!final()" [attr.aria-pressed]="size() === n" (click)="resize(n)">
+          {{ n }}
+        </button>
+      }
+    </div>
+    <p>
+      These simulated measurements include small variations called noise. Select a row to see its
+      curve. A lower mean squared error (MSE) means closer predictions.
+    </p>
+    <details>
+      <summary>How do these equations differ?</summary>
+      <p>
+        A straight line uses x. A quadratic adds x² so the line can bend. A cubic adds x³ so the
+        curve can change the direction of its bend. Each extra term gets its own weight.
+      </p>
+    </details>
+    <div class="split">
+      <article class="plot">
+        <lab-graph
+          [data]="points()"
+          [curve]="current().predict"
+          [groups]="{ train: size(), validation: 5 }"
+          [state]="initial"
+          [gaps]="false"
+        />
+        <div class="key">
+          ● Training
+          @if (checks()) {
+            <span class="gold">■ Validation</span>
+          }
+          @if (final()) {
+            <span class="lime">◆ Test</span>
+          }
+          <span class="teal">━ {{ names[selected()] }}</span>
+        </div>
+      </article>
+      <article class="results">
+        <div class="scores labels"><span>Model</span><span>Train</span><span>Validation</span></div>
+        @for (model of models(); track model.degree; let i = $index) {
+          <button
+            class="scores"
+            [attr.aria-pressed]="selected() === i"
+            [disabled]="!!final()"
+            (click)="selected.set(i)"
+          >
+            <span>{{ names[i] }}</span><span>{{ fmt(model.loss) }}</span
+            ><span>{{ checks() ? fmt(checks()!.results[i].mse) : '—' }}</span>
+          </button>
+        }
+        <div aria-live="polite">
+          @if (final(); as result) {
+            <h2>{{ names[selected()] }} · Test MSE {{ fmt(result.mse) }}</h2>
+            <p>
+              You tested one model on five fresh points. This is an estimate of future error.
+              Replaying uses the same points, so it’s for practice only.
+            </p>
+            <button class="btn" (click)="reset()">Replay lesson</button>
+          } @else if (checks(); as check) {
+            <h2>{{ names[check.best] }} has the lowest validation error.</h2>
+            <p>
+              Select a model above. Revealing its test score locks your choice and the training
+              size.
+            </p>
+            <button class="btn" (click)="stage.set('test')">
+              Test {{ names[selected()].toLowerCase() }} →
+            </button>
+          } @else {
+            <h2>Which curve will predict new points best?</h2>
+            <p>Make a guess in your head, then check all three.</p>
+            <button class="btn" (click)="stage.set('validate')">Reveal validation scores</button>
+          }
+        </div>
+      </article>
+    </div>
+    <details>
+      <summary>
+        See the maths · {{ final() ? 'Test' : checks() ? 'Validation' : 'Training' }} rows
+      </summary>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>x</th>
+              <th>Actual y</th>
+              <th>Prediction</th>
+              <th>Squared error</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows().rows; track r.x) {
+              <tr>
+                <td>{{ r.x }}</td>
+                <td>{{ r.y }}</td>
+                <td>{{ r.prediction.toFixed(3) }}</td>
+                <td>{{ fmt(r.squared) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Square each prediction error and take the average over {{ rows().rows.length }} rows. MSE =
+        {{ rows().mse.toFixed(3) }}. Calculations use unrounded values.
+      </p>
+    </details>
+    @if (final(); as result) {
+      <metric-panel kind="TEST" [rows]="result.rows" />
+    }
+  </section>
+  @if (checks(); as c) {
+    <section class="card">
+      <small>READ THE SCORES</small>
+      <h2>Why did the curves behave differently?</h2>
+      <p>
+        <b>Underfitting.</b> The straight line misses the bend. It has the largest errors on both
+        training and validation points.
+      </p>
+      <p>
+        <b>Overfitting.</b> The cubic uses its extra bend to follow noise. It scores better than the
+        quadratic on the training points but worse on validation ({{ fmt(c.results[2].mse) }} versus
+        {{ fmt(c.results[1].mse) }}).
+      </p>
+      <p>
+        <b>Generalisation.</b> The quadratic follows the underlying shape, y = x² ÷ 4 + 2. We added
+        noise to this rule to make the practice data. Other datasets can favour different curves.
+      </p>
+      <details>
+        <summary>Why keep the test points hidden?</summary>
+        <p>
+          Picking a curve using its final score would let the exam influence our choice. Use
+          validation for decisions and keep an independent test for the end. Fit any scaling rules
+          on training data alone.
+        </p>
+      </details>
+      @if (!final()) {
+        <p>
+          Try changing the number of training points and revealing the scores again. The same five
+          validation points let you compare the results.
+        </p>
+      }
+    </section>
+  }
+  <a class="back" routerLink="/playground">Return to Playground →</a>
+</main>

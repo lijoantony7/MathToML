@@ -1,55 +1,15 @@
-<header>MathToML <small>01 / Regression</small></header>
-<main>
-  <section>
-    <small>LESSON 01</small>
-    <h1>See how a line learns.</h1>
-    <p>
-      Each dot follows y = 2x. Train the green line one step at a time and watch the mean squared
-      error fall.
-    </p>
-    <svg
-      viewBox="0 0 340 228"
-      role="img"
-      aria-label="Five points on y equals twice x with the current prediction line"
-    >
-      @for (p of points; track p.x) {
-        <path [attr.d]="'M30 ' + (194 - p.y * 21) + 'h280'" stroke="#335156" />
-        <text x="8" [attr.y]="199 - p.y * 21">{{ p.y }}</text>
-        <text [attr.x]="26 + p.x * 70" y="218">{{ p.x }}</text>
-      }
-      <line
-        x1="30"
-        [attr.y1]="194 - state().b * 21"
-        x2="310"
-        [attr.y2]="194 - (state().b + 4 * state().w) * 21"
-        stroke="#64e4cc"
-        stroke-width="3"
-      />
-      @for (p of points; track p.x) {
-        <circle [attr.cx]="30 + p.x * 70" [attr.cy]="194 - p.y * 21" r="5" fill="white" />
-      }
-    </svg>
-  </section>
-  <aside>
-    <small>TRAINING STEP {{ state().step }}</small>
-    <h2>Model parameters</h2>
-    @for (
-      pair of [
-        ['Weight', state().w],
-        ['Bias', state().b],
-        ['Learning rate', 0.05],
-        ['Mean squared error', loss(state())],
-      ];
-      track pair[0]
-    ) {
-      <div>
-        {{ pair[0] }} <strong>{{ pair[1] | number: '1.0-6' }}</strong>
-      </div>
+<header>
+  <a class="brand" routerLink="/home"><i></i>MathToML</a>
+  <nav>
+    @for (name of screens; track name) {
+      <a
+        [routerLink]="'/' + name.toLowerCase()"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >{{ name }}</a
+      >
     }
-    <button (click)="next()">Train one step</button><button (click)="reset()">Reset</button>
-    <p aria-live="polite">
-      At x = 3, the model predicts {{ 3 * state().w + state().b | number: '1.0-4' }}. The actual
-      value is 6.
-    </p>
-  </aside>
-</main>
+  </nav>
+  <app-feedback />
+</header>
+<router-outlet />

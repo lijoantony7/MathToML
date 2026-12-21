@@ -1,0 +1,134 @@
+<main class="reader">
+  <div class="row">
+    <a routerLink="/learn">← All lessons</a
+    ><small
+      >{{ story.lab ? 'PRACTICE' : 'FIRST STEPS' }} · {{ story.lab ? index - 9 : index + 1 }}</small
+    >
+  </div>
+  @if (progress.temporary()) {
+    <p>Progress is available in this tab until you refresh.</p>
+  }
+  <h1>{{ story.title }}</h1>
+  <div class="path" role="group" aria-label="Lesson steps">
+    @for (label of labels; track label; let i = $index) {
+      <button [attr.aria-current]="step() === i ? 'step' : null" (click)="go(i, heading)">
+        {{ i + 1 }} · {{ label }}
+      </button>
+    }
+  </div>
+  <article class="card">
+    <h2 tabindex="-1" #heading>
+      {{ ['Take a guess', 'Change one thing', 'Try a new example'][step()] }}
+    </h2>
+    @if (step() === 1) {
+      @let a = story.activity;@let n = value();
+      <p>{{ a.label }}</p>
+      <div class="experiment">
+        @if (story.id === 'tickets') {
+          <div class="tickets" aria-hidden="true">
+            @for (ticket of [1, 2, 3, 4, 5, 6].slice(0, n); track ticket) {
+              <span>£2</span>
+            }
+          </div>
+        }
+        <div class="counter">
+          <button aria-label="Decrease by one" [disabled]="n <= a.min" (click)="value.set(n - 1)">
+            −</button
+          ><b aria-live="polite">{{ n }}</b
+          ><button aria-label="Increase by one" [disabled]="n >= a.max" (click)="value.set(n + 1)">
+            +
+          </button>
+        </div>
+        @if (story.id === 'graph') {
+          <svg
+            role="img"
+            [attr.aria-label]="a.result(n)"
+            viewBox="0 0 320 200"
+            style="fill: #112e30; max-width: 380px; margin: auto"
+          >
+            <path d="M42 12V160H300" fill="none" stroke="#214941" />
+            @for (i of [0, 1, 2, 3, 4, 5]; track i) {
+              <text [attr.x]="42 + 48 * i" y="179" text-anchor="middle">{{ i }}</text>
+              <text x="34" [attr.y]="165 - 26 * i" text-anchor="end">£{{ 2 * i }}</text>
+            }
+            <text x="140" y="197">Drinks</text>
+            <path
+              [attr.d]="'M42 ' + (160 - 26 * n) + 'H' + (42 + 48 * n) + 'V160'"
+              stroke="#006958"
+              stroke-dasharray="4 3"
+              fill="none"
+            />
+            <circle [attr.cx]="42 + 48 * n" [attr.cy]="160 - 26 * n" r="7" fill="#006958" />
+          </svg>
+        }
+        <div aria-live="polite">
+          <strong>{{ a.result(n) }}</strong>
+          <p>{{ a.explanation(n) }}</p>
+        </div>
+        <button class="plain" (click)="value.set(a.start)">Start again</button>
+      </div>
+      <p>{{ story.idea }}</p>
+      <div class="depth" role="group" aria-label="How much detail?">
+        @for (label of ['Everyday', 'Maths', 'Python']; track label; let i = $index) {
+          <button [attr.aria-pressed]="depth() === i" (click)="depth.set(i)">{{ label }}</button>
+        }
+      </div>
+      @if (depth() === 1) {
+        <section class="detail">
+          <h3>Where the numbers come from</h3>
+          <p>{{ story.math(n) }}</p>
+        </section>
+      } @else if (depth() === 2) {
+        <section class="detail">
+          <h3>How Python works it out</h3>
+          <p>{{ story.codeHelp }}</p>
+          <pre>{{ story.python(n) }}</pre>
+          <p>The result above uses the same numbers. Change the value to update both.</p>
+        </section>
+      }
+    } @else {
+      @if (step() === 0) {
+        <p>{{ story.scene }}</p>
+      } @else {
+        <p>{{ story.idea }}</p>
+      }
+      <section class="ask">
+        <b>{{ step() === 0 ? story.question : story.another }}</b>
+        <p>Think it over. You can check your guess or keep going.</p>
+        <button [attr.aria-expanded]="shown()" aria-controls="reason" (click)="reveal(reason)">
+          {{ shown() ? 'Hide answer' : 'Reveal answer' }}
+        </button>
+        <div #reason id="reason" aria-live="polite">
+          @if (shown()) {
+            <p>{{ step() === 0 ? story.answer : story.reason }}</p>
+          }
+        </div>
+      </section>
+    }
+    @if (step() === 1) {
+      <word-help [terms]="story.terms" />
+    }
+  </article>
+  <div class="row footer">
+    @if (step() > 0) {
+      <button class="plain" (click)="go(step() - 1, heading)">← Back</button>
+    } @else {
+      <span></span>
+    }
+    @if (step() < 2) {
+      <button class="primary" (click)="go(step() + 1, heading)">
+        {{ step() === 0 ? 'Try it' : 'Use it' }} →
+      </button>
+    } @else {
+      <a
+        class="btn primary"
+        (click)="finish()"
+        [routerLink]="next ? ['/learn/story', next.id] : ['/learn']"
+        >Finish lesson →</a
+      >
+    }
+  </div>
+  @if (step() === 2 && story.lab) {
+    <a class="extra" [routerLink]="story.lab">Optional · Open the full {{ story.topic }} lab →</a>
+  }
+</main>
