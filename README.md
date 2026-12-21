@@ -2,7 +2,7 @@
 
 Learn how a regression line moves by following one training step through the graph, the maths and the corresponding Python.
 
-**Stage:** development starter. The first example runs locally in TypeScript. The [screen designs](docs/MathToML-Studio.pdf) show the intended desktop and phone experience. The full debugger and in-browser Python runtime are planned.
+**Stage:** development starter. Home, Learn, Playground and Debugger share one five-point regression example. Use Start lesson, answer the question, load the example and inspect step 1. The debugger traces the TypeScript calculations alongside Python examples. It does not execute Python yet. The [design reference](docs/MathToML-Studio.pdf) covers desktop and phone layouts.
 
 ## Run locally
 
@@ -29,9 +29,7 @@ Both gradients use the same starting predictions. The weight gradient is −24 a
 
 ## Roadmap
 
-1. Add editable parameters, a live graph and lesson exercises.
-2. Connect training history to a step inspector and highlighted Python examples.
-3. Run Python examples in a worker and check results against the TypeScript engine.
-4. Add custom datasets, local progress and exportable experiments.
+1. Run Python examples in a worker and check results against the TypeScript engine.
+2. Add custom datasets, local progress and exportable experiments.
 
 See [contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md). MIT licensed.

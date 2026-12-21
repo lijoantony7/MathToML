@@ -1,3 +1,11 @@
 import { Routes } from '@angular/router';
-
-export const routes: Routes = [];
+import { Home, Learn } from './lesson';
+import { Playground } from './playground';
+import { DebuggerView } from './debugger';
+export const routes: Routes = [
+  { path: 'home', component: Home },
+  { path: 'learn', component: Learn },
+  { path: 'playground', component: Playground },
+  { path: 'debugger', component: DebuggerView },
+  { path: '**', redirectTo: 'home' },
+];
