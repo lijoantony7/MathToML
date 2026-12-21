@@ -15,7 +15,11 @@ function axis(values: number[]) {
   template: `<svg
     viewBox="0 0 500 272"
     role="img"
-    [attr.aria-label]="data().length + ' points. Model weight ' + state().w + ', bias ' + state().b"
+    [attr.aria-label]="
+      curve()
+        ? data().length + ' points with a fitted polynomial'
+        : data().length + ' points. Model weight ' + state().w + ', bias ' + state().b
+    "
   >
     @for (i of ticks; track i) {
       <path
@@ -38,13 +42,12 @@ function axis(values: number[]) {
         />
       }
     }
-    <line
-      x1="78"
-      [attr.y1]="y(predict(horizontal().lo))"
-      x2="458"
-      [attr.y2]="y(predict(horizontal().hi))"
+    <polyline
+      [attr.points]="path()"
+      fill="none"
       stroke="currentColor"
       stroke-width="3"
+      stroke-linejoin="round"
     />
     @for (p of data(); track $index) {
       <circle
@@ -61,6 +64,19 @@ function axis(values: number[]) {
   </svg>`,
 })
 export class Graph {
+  readonly curve = input<((x: number) => number) | undefined>();
+  readonly samples = computed(() => {
+    const a = this.horizontal(),
+      segments = this.curve() ? 160 : 1;
+    return Array.from({ length: segments + 1 }, (_, i) =>
+      this.predict(a.lo + a.span * (i / segments)),
+    );
+  });
+  readonly path = computed(() =>
+    this.samples()
+      .map((v, i, arr) => 78 + (380 * i) / (arr.length - 1) + ',' + this.y(v))
+      .join(' '),
+  );
   readonly ticks = [0, 1, 2, 3, 4];
   readonly data = input<Dataset>(points);
   readonly state = input.required<State>();
@@ -69,12 +85,12 @@ export class Graph {
   readonly vertical = computed(() =>
     axis([
       ...this.data().map((p) => p.y),
-      this.predict(this.horizontal().lo),
-      this.predict(this.horizontal().hi),
+      ...this.samples(),
+      ...this.data().map((p) => this.predict(p.x)),
     ]),
   );
   predict(x: number) {
-    return this.state().w * x + this.state().b;
+    return this.curve()?.(x) ?? this.state().w * x + this.state().b;
   }
   label(a: ReturnType<typeof axis>, i: number) {
     const v = a.lo + (a.span * i) / 4;

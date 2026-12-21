@@ -42,7 +42,7 @@ Use 2–500 rows, two comma-separated numeric columns, an optional x,y header an
 
 Preview changes, then choose **Apply dataset** to start from zero and clear the old training history. **Cancel** keeps the current experiment. **Reset experiment** keeps the applied data. Loading the lesson example restores the original five points. Reloading the page clears the session.
 
-To reduce divergence, the learning rate is capped at min(0.14, 0.98 / (1 + mean(x²))). Large inputs may still train slowly. The quadratic preset illustrates the limitations of fitting a straight line.
+To reduce divergence, the learning rate is capped at min(0.14, 0.98 / (1 + mean(x²))). Large inputs may still train slowly. Choose **Degree 1**, **Degree 2** or **Degree 3** for a least-squares preview. A degree d requires at least d + 1 distinct, sufficiently separated inputs. With the quadratic preset, degree 1 gives MSE 78 and degree 2 fits to floating-point precision. Choose **Train line** to resume your linear training history. The debugger still follows the linear training session.
 
 ## Verify a step in Python
 
