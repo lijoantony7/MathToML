@@ -132,6 +132,7 @@ import { units } from '../engine/scaling';
       </p>
       <a class="btn" routerLink="/playground" (click)="open()">Compare six deliveries →</a>
     </article>
+    <a routerLink="/learn/testing">Next · Train and test →</a>
   </main>`,
 })
 export class ScalingLesson {

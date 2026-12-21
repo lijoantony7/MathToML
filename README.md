@@ -80,3 +80,11 @@ Choose **Learn → 02 · Feature scaling → Compare six deliveries**. A journey
 For each feature, min–max uses (x − minimum) / range. Z-score uses (x − mean) / population standard deviation. The bias column stays at 1. Inspect maths shows the selected observation and the Python check recomputes each transformation from raw values.
 
 **Compare training from zero** runs three independent experiments for 0–100 updates. The same automatic rate rule adapts to each input matrix, so the numerical rates can differ. The comparison reports training error only. In a project with held-out data, fit scaling statistics on the training rows and reuse those statistics for new examples.
+
+## Lesson 03 · Train and test
+
+Choose **Learn → 03 · Train and test** or **Train and test** in Playground. This self-contained lesson uses simulated measurements with a quadratic trend and fixed noise. It leaves your existing Playground experiments unchanged.
+
+Fit a line, a quadratic and a cubic to 4, 7 or 10 practice points. Each larger set keeps the earlier examples. Guess which model will predict new values best, then reveal five validation points. Select one model and test it on five separate observations. Expand **See the maths** to check each squared error. Changing the training size resets the validation reveal. The test score locks the controls until replay.
+
+The three groups have distinct inputs. Only the training rows determine the coefficients and input scaling. Validation and test rows stay fixed across replays for teaching purposes. Repeated attempts on those test points cannot provide a fresh estimate of generalisation.

@@ -61,20 +61,36 @@ function axis(values: number[]) {
       stroke-linejoin="round"
     />
     @for (p of data(); track $index) {
-      <circle
-        [attr.cx]="x(p.x)"
-        [attr.cy]="y(p.y)"
-        [attr.r]="data().length > 80 ? 3 : 5"
-        fill="white"
-      >
-        <title>x = {{ p.x }}, actual = {{ p.y }}, prediction = {{ predict(p.x) }}</title>
-      </circle>
+      @let g = groups();
+      @if (g && $index >= g.train + g.validation) {
+        <path
+          [attr.transform]="'translate(' + x(p.x) + ' ' + y(p.y) + ')'"
+          d="M0 -8L8 0L0 8L-8 0Z"
+          fill="#d5fa83"
+        >
+          <title>Test · x = {{ p.x }}, actual = {{ p.y }}</title>
+        </path>
+      } @else if (g && $index >= g.train) {
+        <rect [attr.x]="x(p.x) - 6" [attr.y]="y(p.y) - 6" width="12" height="12" fill="#ffc386">
+          <title>Validation · x = {{ p.x }}, actual = {{ p.y }}</title>
+        </rect>
+      } @else {
+        <circle
+          [attr.cx]="x(p.x)"
+          [attr.cy]="y(p.y)"
+          [attr.r]="data().length > 80 ? 3 : 5"
+          fill="white"
+        >
+          <title>x = {{ p.x }}, actual = {{ p.y }}, prediction = {{ predict(p.x) }}</title>
+        </circle>
+      }
     }
     <text x="55" y="14">y</text>
     <text x="473" y="235">x</text>
   </svg>`,
 })
 export class Graph {
+  readonly groups = input<{ train: number; validation: number } | undefined>();
   readonly baseline = input<((x: number) => number) | undefined>();
   readonly curve = input<((x: number) => number) | undefined>();
   readonly samples = computed(() => {

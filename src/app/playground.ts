@@ -76,6 +76,7 @@ import { mse } from '../engine/regression';
         <button [attr.aria-pressed]="lab.multiple()" (click)="lab.multiple.set(true)">
           Multiple inputs
         </button>
+        <a class="teal" routerLink="/learn/testing">Train and test →</a>
       </div>
       @if (lab.multiple()) {
         <multiple-view />
