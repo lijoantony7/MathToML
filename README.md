@@ -88,3 +88,11 @@ Choose **Learn → 03 · Train and test** or **Train and test** in Playground. T
 Fit a line, a quadratic and a cubic to 4, 7 or 10 practice points. Each larger set keeps the earlier examples. Guess which model will predict new values best, then reveal five validation points. Select one model and test it on five separate observations. Expand **See the maths** to check each squared error. Changing the training size resets the validation reveal. The test score locks the controls until replay.
 
 The three groups have distinct inputs. Only the training rows determine the coefficients and input scaling. Validation and test rows stay fixed across replays for teaching purposes. Repeated attempts on those test points cannot provide a fresh estimate of generalisation.
+
+## Lesson 04 · Model scores
+
+Choose **Learn → 04 · Model scores**. Two apps predict the same five delivery times. Guess which app you would trust, reveal the results, then move the last prediction from an exact estimate to a 30-minute miss. Select MAE, MSE, RMSE or R² to see the calculation.
+
+At the default 10-minute miss, Model B has lower MAE (2 versus 3 minutes). Model A has lower RMSE (3 versus about 4.47 minutes) because squaring gives large misses more influence. R² compares the total squared error to the squared error of predicting the observed mean on the same rows. It can be negative and is undefined for constant targets.
+
+The same four measures update as you change parameters in the linear, polynomial and multiple-input Playground. These are training scores. Lesson 03 shows test scores only after you commit to a model.

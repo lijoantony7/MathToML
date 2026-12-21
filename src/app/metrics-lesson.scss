@@ -1,0 +1,126 @@
+main {
+  max-width: 990px;
+  margin: auto;
+  padding-inline: 5%;
+}
+h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  margin-bottom: 16px;
+}
+p {
+  font-size: 17px;
+}
+h2 {
+  font-size: 23px;
+}
+a,
+summary {
+  color: #006958;
+  font-weight: 650;
+  cursor: pointer;
+  padding-block: 12px;
+}
+.card {
+  margin-block: 16px;
+}
+.note,
+.card:not(.dark) span {
+  color: #456062;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: 0.55fr 0.85fr 1fr 1fr;
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.matrix > * {
+  padding: 9px 4px;
+  border-bottom: 1px solid #e1ebe8;
+}
+.matrix > *:nth-child(4n + 1) {
+  text-align: left;
+}
+i {
+  display: inline;
+  background: none;
+  font: 14px monospace;
+  width: auto;
+  height: auto;
+  color: #007664;
+}
+.miss {
+  color: #974613;
+  font-weight: bold;
+}
+.open {
+  background: #007664;
+}
+.anchor {
+  scroll-margin-top: 20px;
+}
+label {
+  margin: 14px 0 0;
+}
+input {
+  margin-top: 10px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.grid button {
+  text-align: left;
+  background: #233f44;
+  min-width: 0;
+  padding: 14px;
+}
+.grid button[aria-pressed='true'] {
+  background: #d5fa83;
+  color: #112e30;
+}
+.grid b {
+  display: block;
+  margin-bottom: 7px;
+}
+.grid span {
+  font-size: 12px;
+}
+.grid strong {
+  float: right;
+  font: 600 16px monospace;
+}
+.calc {
+  font: 600 16px/1.8 monospace;
+  color: #d5fa83;
+}
+details {
+  border-bottom: 1px solid #dce8e3;
+}
+.actions {
+  margin-top: 18px;
+}
+.actions a {
+  color: #112e30;
+}
+@media (max-width: 670px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .matrix {
+    font-size: 13px;
+  }
+  .matrix > * {
+    padding: 8px 1px;
+  }
+  i {
+    font-size: 12px;
+  }
+  .card {
+    padding: 16px;
+  }
+  p {
+    font-size: 16px;
+  }
+}

@@ -1,3 +1,4 @@
+import { MetricPanel } from './metric-panel';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { format } from '../engine/dataset';
@@ -6,7 +7,7 @@ import { delivery } from '../engine/multiple';
 import { Lab } from './lab';
 @Component({
   selector: 'multiple-view',
-  imports: [RouterLink],
+  imports: [MetricPanel, RouterLink],
   templateUrl: './multiple-view.html',
   styles: [
     `

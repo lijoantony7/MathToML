@@ -140,6 +140,9 @@
         {{ rows().mse.toFixed(3) }}. Calculations use unrounded values.
       </p>
     </details>
+    @if (final(); as result) {
+      <metric-panel kind="TEST" [rows]="result.rows" />
+    }
   </section>
   @if (checks(); as c) {
     <section class="card">

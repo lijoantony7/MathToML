@@ -1,8 +1,9 @@
+import { MetricPanel } from './metric-panel';
 import { MultipleView } from './multiple-view';
 import { PolynomialView } from './polynomial-view';
 import { DatasetManager } from './dataset-manager';
 import { format } from '../engine/dataset';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Graph } from './graph';
@@ -31,7 +32,15 @@ import { mse } from '../engine/regression';
       }
     `,
   ],
-  imports: [MultipleView, PolynomialView, DatasetManager, Graph, RouterLink, DecimalPipe],
+  imports: [
+    MetricPanel,
+    MultipleView,
+    PolynomialView,
+    DatasetManager,
+    Graph,
+    RouterLink,
+    DecimalPipe,
+  ],
   template: ` @let s = lab.state();
     <main class="dark studio">
       <div class="row">
@@ -123,6 +132,7 @@ import { mse } from '../engine/regression';
             <button (click)="lab.reset()">Reset experiment</button>
           </article>
         </section>
+        <metric-panel [rows]="observations()" />
         <section class="panel history">
           <small>TRAINING HISTORY / LAST 100 UPDATES</small>
           <table>
@@ -166,6 +176,10 @@ import { mse } from '../engine/regression';
 })
 export class Playground {
   lab = inject(Lab);
+  observations = computed(() => {
+    const { w, b } = this.lab.state();
+    return this.lab.dataset().map(({ x, y }) => ({ y, prediction: w * x + b }));
+  });
   readonly degrees = [1, 2, 3] as const;
   readonly degree = this.lab.poly.degree;
   loss = mse;

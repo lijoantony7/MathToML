@@ -1,3 +1,4 @@
+import { MetricPanel } from './metric-panel';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Graph } from './graph';
@@ -6,7 +7,7 @@ import { format } from '../engine/dataset';
 
 @Component({
   selector: 'polynomial-view',
-  imports: [Graph, RouterLink],
+  imports: [MetricPanel, Graph, RouterLink],
   styles: [
     `
       .base {
@@ -194,6 +195,7 @@ import { format } from '../engine/dataset';
           </p>
         </article>
       </section>
+      <metric-panel [rows]="m.rows" />
       <section class="panel">
         <div class="row">
           <h2>Feature transformation</h2>

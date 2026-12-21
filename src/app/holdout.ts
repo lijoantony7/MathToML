@@ -1,3 +1,4 @@
+import { MetricPanel } from './metric-panel';
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Graph } from './graph';
@@ -14,7 +15,7 @@ import {
 } from '../engine/holdout';
 
 @Component({
-  imports: [Graph, RouterLink],
+  imports: [MetricPanel, Graph, RouterLink],
   templateUrl: './holdout.html',
   styleUrl: './holdout.scss',
 })

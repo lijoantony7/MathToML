@@ -1,3 +1,4 @@
+import { MetricsLesson } from './metrics-lesson';
 import { Holdout } from './holdout';
 import { ScalingLesson } from './scaling-lesson';
 import { Routes } from '@angular/router';
@@ -9,6 +10,7 @@ export const routes: Routes = [
   { path: 'learn', component: Learn },
   { path: 'learn/scaling', component: ScalingLesson },
   { path: 'learn/testing', component: Holdout },
+  { path: 'learn/metrics', component: MetricsLesson },
   { path: 'playground', component: Playground },
   { path: 'debugger', component: DebuggerView },
   { path: '**', redirectTo: 'home' },
