@@ -47,13 +47,13 @@ Record where help was needed even if the task was eventually completed. Fix the 
 
 ## Invitation to copy
 
-Could you spare five minutes to try [MathToML](https://mathtoml-test.halvedmite13.chatgpt.site) on your phone? No coding experience needed. Find a lesson and try it without my help. If you feel stuck, tap Feedback on that page. Otherwise, tap Feedback before you finish. You can skip sharing lesson counts. Afterwards, could you tell me what you learned in your own words and where you got stuck? We’re testing the website, not you.
+Could you spare five minutes to try [MathToML](https://lijoantony7.github.io/MathToML/) on your phone? No coding experience needed. Find a lesson and try it without my help. You can share your thoughts with me privately. The Feedback link opens public GitHub Issues. Afterwards, could you tell me what you learned in your own words and where you got stuck? We’re testing the website, not you.
 
 ## Reading the results
 
 For each consenting volunteer, note the task, the first thing they tried, where help was needed, their explanation in their own words and one possible improvement. Omit personal details. Record a success only if you observed it. Recheck the same task after making a change.
 
-The site owner can inspect the lesson_counts table in the hosting dashboard tools. Group totals by page, kind, clarity and obstacle across UTC days. For example, review pages with repeated “I got lost” responses and compare the most common obstacles with observations. A skipped obstacle is different from “Nothing was difficult”.
+For deployments with the optional feedback server, the site owner can inspect the lesson_counts table in the hosting dashboard tools. Group totals by page, kind, clarity and obstacle across UTC days. For example, review pages with repeated “I got lost” responses and compare the most common obstacles with observations. A skipped obstacle is different from “Nothing was difficult”.
 
 Counts represent events. A person can repeat a lesson or submit multiple times, and a public endpoint can receive automated submissions. People can opt in or out midway through a lesson. Do not use these numbers as unique learners, completion rates or proof of understanding.
 

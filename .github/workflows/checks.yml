@@ -19,4 +19,25 @@ jobs:
       - run: npm ci
       - run: node --test hosting/feedback.test.mjs
       - run: npm test -- --watch=false
-      - run: npm run build
+      - run: npm run build -- --base-href /MathToML/
+      - name: Include dependency notices
+        run: cp dist/mathtoml/3rdpartylicenses.txt dist/mathtoml/browser/
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist/mathtoml/browser
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

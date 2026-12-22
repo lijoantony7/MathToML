@@ -69,3 +69,19 @@ it('lets a learner finish without opening feedback or sending counts', async () 
   expect(open).not.toHaveBeenCalled();
   expect(send).not.toHaveBeenCalled();
 });
+it('offers public issues on GitHub Pages without posting or collecting counts', async () => {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  const service = TestBed.inject(Feedback);
+  Object.defineProperty(service, 'pages', { value: true });
+  const fetcher = vi.fn();
+  vi.stubGlobal('fetch', fetcher);
+  const component = TestBed.createComponent(FeedbackBox);
+  component.detectChanges();
+  const root: HTMLElement = component.nativeElement;
+  expect(root.querySelector('form, input')).toBeNull();
+  expect(root.querySelector('dialog a')?.getAttribute('href')).toBe(
+    'https://github.com/lijoantony7/MathToML/issues/new',
+  );
+  expect(await service.send({ kind: 'open', page: 'ai' })).toBe(false);
+  expect(fetcher).not.toHaveBeenCalled();
+});

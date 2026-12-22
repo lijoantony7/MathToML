@@ -6,6 +6,7 @@ import { stories } from './course/catalog';
 
 @Injectable({ providedIn: 'root' })
 export class Feedback {
+  readonly pages = location.hostname.endsWith('.github.io');
   enabled = signal(false);
   readonly requestDialog = new Subject<void>();
   readonly savedLessons = signal<readonly string[]>([]);
@@ -13,6 +14,7 @@ export class Feedback {
     if (this.enabled()) void this.send({ page, kind });
   }
   async send(payload: Record<string, string>) {
+    if (this.pages) return false;
     try {
       const response = await fetch('/api/feedback', {
         method: 'POST',
@@ -30,7 +32,8 @@ export class Feedback {
 }
 @Component({
   selector: 'count-choice',
-  template: `<label
+  template: `@if (!service.pages) {
+    <label
       ><input
         type="checkbox"
         [checked]="service.enabled()"
@@ -41,7 +44,8 @@ export class Feedback {
     <div>
       Count lessons I open and finish until I reload or close this page. My answers stay on my
       device.
-    </div>`,
+    </div>
+  }`,
   styles: `
     :host {
       display: block;
@@ -78,7 +82,19 @@ export class CountChoice {
       @if (lessonTitle()) {
         <p class="lesson-name">{{ lessonTitle() }}</p>
       }
-      @if (status() === 'done') {
+      @if (service.pages) {
+        <p>
+          Tell us what helped or where you got stuck. GitHub requires a sign-in and makes your issue
+          and username public. Leave out personal details.
+        </p>
+        <a
+          class="btn"
+          href="https://github.com/lijoantony7/MathToML/issues/new"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Open GitHub Issues</a
+        >
+      } @else if (status() === 'done') {
         <p role="status">Thanks! Your feedback was saved.</p>
       } @else {
         <form #form (submit)="$event.preventDefault(); submit(form)">
