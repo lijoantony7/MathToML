@@ -1,0 +1,145 @@
+<section aria-labelledby="watch-title">
+  <h2 id="watch-title">Can the computer get closer?</h2>
+  @if (last() === 0) {
+    <p>
+      You already matched both bills. There’s nothing to improve. Want to see the computer try from
+      £1 per ticket and a £2 fee?
+    </p>
+    <button (click)="demo.set(true)">Try a different starting guess</button>
+  } @else {
+    <p>
+      {{
+        demo()
+          ? 'This example starts with a different guess.'
+          : 'The computer starts with your prices above.'
+      }}
+      It checks both bills and nudges the two prices. Will both guesses improve every time?
+    </p>
+    @let f = frame();
+    <div class="screen">
+      <div class="line">
+        <b>Step {{ position() }}</b
+        ><span>Lower scores are better</span>
+      </div>
+      <div class="prices">
+        <div>
+          Each ticket<strong>{{ money(f.before.w) }}</strong>
+        </div>
+        <div>
+          One fee<strong>{{ money(f.before.b) }}</strong>
+        </div>
+      </div>
+      @if (f.before.b < 0) {
+        <p>The computer tried a negative fee. It works like a discount in this calculation.</p>
+      }
+      @for (bill of bills; track bill.x; let i = $index) {
+        <div class="bill">
+          <div class="line">
+            <b>{{ bill.x }} {{ bill.x === 1 ? 'ticket' : 'tickets' }}</b
+            ><span>Paid £{{ bill.y }}</span>
+          </div>
+          <div class="rail" aria-hidden="true">
+            <div [style.width.%]="(bill.y + f.e[i]) * 5"></div>
+            <span [style.left.%]="bill.y * 5"></span>
+          </div>
+          <div class="line">
+            <span>Guess {{ money(bill.y + f.e[i]) }}</span
+            ><b>{{
+              f.e[i] > -0.005 && f.e[i] < 0.005
+                ? 'Matches to the penny'
+                : money(Math.abs(f.e[i])) + (f.e[i] > 0 ? ' too high' : ' too low')
+            }}</b>
+          </div>
+        </div>
+      }
+      <div class="line">
+        <span
+          >Starting score <b>{{ score(frames()[0].previousLoss) }}</b></span
+        ><span
+          >Now <b>{{ score(f.previousLoss) }}</b></span
+        >
+      </div>
+      <div class="score" aria-hidden="true">
+        <div [style.width.%]="(100 * f.previousLoss) / frames()[0].previousLoss"></div>
+      </div>
+      <p class="key">
+        Green bars show the guesses. White marks show the receipts. The gold bar shows how much of
+        the starting score remains.
+      </p>
+    </div>
+    <div class="actions">
+      <button class="play" (click)="play()">
+        {{
+          running()
+            ? 'Pause'
+            : position() === last()
+              ? 'Replay'
+              : position()
+                ? 'Continue'
+                : 'Watch it learn'
+        }}
+      </button>
+      <button (click)="seek(position() + 1)" [disabled]="position() === last()">One step</button>
+      <button (click)="seek(0)">Rewind</button>
+    </div>
+    <label
+      >Review a step<input
+        aria-label="Review a step"
+        type="range"
+        min="0"
+        [max]="last()"
+        [value]="position()"
+        (input)="seek(+$any($event.target).value)"
+    /></label>
+    <p role="status">
+      {{
+        running()
+          ? 'Playing. Later steps are grouped so you can see progress faster.'
+          : position() === last()
+            ? 'Both bills now match to the nearest penny. The computer kept extra decimal places while it learned.'
+            : position()
+              ? 'Paused at step ' + position() + '. Score ' + score(f.previousLoss) + '.'
+              : 'Try one step first. Watch the smaller bill.'
+      }}
+    </p>
+    <details>
+      <summary>Can one guess get worse?</summary>
+      <p>
+        Yes. Start with £1 per ticket and a £2 fee. The first bill matches and the second is £3 too
+        low. After one step, the first is 75p too high but the second is only 45p too low. Together
+        the two guesses are closer.
+      </p>
+    </details>
+    <details>
+      <summary>How does it choose the next prices?</summary>
+      <p>
+        Subtract each receipt from its guess to get the two errors. Square them so opposite mistakes
+        can’t cancel. Their average is the <b>loss</b>, our score.
+      </p>
+      <p>
+        At step {{ position() }}, the errors are {{ money(f.e[0]) }} and {{ money(f.e[1]) }}. The
+        loss is {{ score(f.previousLoss) }} in pounds squared.
+      </p>
+      <p>
+        Changing the fee affects both orders once. Changing the ticket price affects the larger
+        order four times. The computer uses those counts to work out how sensitive the score is to
+        each price.
+      </p>
+      @if (position() !== last()) {
+        <p>Call the errors e₁ and e₄, in receipt order. With these two bills the changes are</p>
+        <ul>
+          <li>Ticket price change = −0.05 × (e₁ + 4 × e₄) ≈ {{ money(-f.rate * f.dw) }}</li>
+          <li>Fee change = −0.05 × (e₁ + e₄) ≈ {{ money(-f.rate * f.db) }}</li>
+        </ul>
+        <p>
+          Next guess · {{ money(f.after.w) }} per ticket plus {{ money(f.after.b) }} once. Values
+          shown are rounded.
+        </p>
+      }
+      <p>
+        Moving against the direction in which loss increases is called <b>gradient descent</b>. The
+        step size here is 0.05, the <b>learning rate</b>.
+      </p>
+    </details>
+  }
+</section>

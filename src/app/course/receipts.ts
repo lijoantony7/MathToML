@@ -1,8 +1,9 @@
+import { WatchLearning } from './watch';
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, WatchLearning],
   templateUrl: './receipts.html',
   styleUrl: './receipts.scss',
 })
@@ -37,6 +38,7 @@ export class Receipts {
   matched = computed(() => this.receipts().every((r) => r.error === 0));
   hint = signal(false);
   maths = signal(false);
+
   reset() {
     this.price.set(1);
     this.fee.set(2);

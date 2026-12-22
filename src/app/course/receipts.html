@@ -16,7 +16,7 @@
             <button
               [attr.aria-label]="'Decrease ' + c.label.toLowerCase()"
               [disabled]="c.value() <= c.min"
-              (click)="c.value.update(decrease)"
+              (click)="watch.reset(); c.value.update(decrease)"
             >
               −
             </button>
@@ -24,14 +24,14 @@
             <button
               [attr.aria-label]="'Increase ' + c.label.toLowerCase()"
               [disabled]="c.value() >= c.max"
-              (click)="c.value.update(increase)"
+              (click)="watch.reset(); c.value.update(increase)"
             >
               +
             </button>
           </div>
         </div>
       }
-      <button class="reset" (click)="reset()">Start again</button>
+      <button class="reset" (click)="watch.reset(); reset()">Start again</button>
     </div>
     <div class="bills" aria-live="polite" aria-atomic="true">
       @for (r of receipts(); track r.count) {
@@ -65,6 +65,7 @@
       }
     </div>
   </section>
+  <watch-learning #watch [price]="price()" [fee]="fee()" />
   <section class="help">
     <h2>Why can one bill match by accident?</h2>
     <button [attr.aria-expanded]="hint()" aria-controls="explain" (click)="hint.set(!hint())">
