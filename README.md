@@ -8,6 +8,8 @@ Learn how computers make predictions through everyday decisions. Start with a bu
 
 [Match two cinema receipts](https://lijoantony7.github.io/MathToML/#/learn/receipts) or choose **Learn → Try the puzzle**. Change the price per ticket and the single booking fee. Compare each guess with the bill, then reveal the explanation or see how your numbers become a weight, a bias and a prediction error. The puzzle resets when you leave and does not change course progress.
 
+Choose **Watch it learn** to start from your own prices. Step through the changes or drag the slider to review them. Each step uses the same gradient descent calculation as the Playground. The computer stops when both totals round to the correct penny.
+
 ## Start learning
 
 Choose **Explore lessons → Start here**. Each story opens with a private guess. Reveal or skip the answer, try a change, then use the idea in a different situation. No typing or programming knowledge is needed.
