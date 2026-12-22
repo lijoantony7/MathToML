@@ -1,3 +1,4 @@
+import { Receipts } from './course/receipts';
 import { Course, StoryPage } from './course/course';
 import { stories } from './course/catalog';
 import { TuningLesson } from './tuning-lesson';
@@ -12,6 +13,7 @@ import { DebuggerView } from './debugger';
 export const routes: Routes = [
   { path: 'home', component: Home },
   { path: 'learn', component: Course },
+  { path: 'learn/receipts', component: Receipts, title: 'Match the receipts · MathToML' },
   ...stories.map((story, index) => ({
     path: 'learn/story/' + story.id,
     component: StoryPage,

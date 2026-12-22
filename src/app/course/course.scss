@@ -226,3 +226,32 @@ details .extra {
   color: #006958;
   font-weight: bold;
 }
+.lesson-review {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding: 14px 18px;
+  color: #16443c;
+  background: white;
+  border: 1px solid #d2e5df;
+  border-radius: 14px;
+}
+.challenge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 20px;
+  background: #e0f4eb;
+  border-radius: 16px;
+  margin-top: -16px;
+}
+.challenge strong {
+  color: #006453;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

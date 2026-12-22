@@ -1,8 +1,12 @@
 # MathToML
 
-[Try MathToML](https://mathtoml-test.halvedmite13.chatgpt.site) · [Contribute](CONTRIBUTING.md) · [Release notes](docs/release.md) · [MIT licence](LICENSE)
+[Try MathToML](https://lijoantony7.github.io/MathToML/) · [Contribute](CONTRIBUTING.md) · [Release notes](docs/release.md) · [MIT licence](LICENSE)
 
 Learn how computers make predictions through everyday decisions. Start with a bus timetable, explore 10 foundation stories and try six more stories linked to the regression labs.
+
+## Try the receipt puzzle
+
+[Match two cinema receipts](https://lijoantony7.github.io/MathToML/#/learn/receipts) or choose **Learn → Try the puzzle**. Change the price per ticket and the single booking fee. Compare each guess with the bill, then reveal the explanation or see how your numbers become a weight, a bias and a prediction error. The puzzle resets when you leave and does not change course progress.
 
 ## Start learning
 
@@ -126,9 +130,13 @@ The lab uses a reproducible shuffle. Each row is held out exactly once. Each rou
 
 ## Testing and feedback
 
-[Try the hosted test version](https://mathtoml-test.halvedmite13.chatgpt.site) · [Release notes](docs/release.md)
+[Open the GitHub Pages demo](https://lijoantony7.github.io/MathToML/) · [Release notes](docs/release.md)
 
-The Feedback button sends a clarity choice, an optional difficulty category and a fixed page label. The six technical labs share the label “lab”. Share lesson counts is off by default and resets on reload. While enabled it sends story opens and finishes. Turning it off stops future counts. Feedback works independently of this switch.
+The GitHub Pages demo runs entirely in your browser. Feedback links to public GitHub Issues and lesson counting is disabled. Pushes to main deploy automatically after tests and the production build pass.
+
+### Optional server-backed feedback
+
+On the final step of each story, choose **Give feedback (optional)** before finishing. The dialog shows the lesson title. You can also use Feedback in the header at any time. The Feedback button sends a clarity choice, an optional difficulty category and a fixed page label. The six technical labs share the label “lab”. Share lesson counts is off by default and resets on reload. While enabled it sends story opens and finishes. Turning it off stops future counts. Feedback works independently of this switch.
 
 The app stores only daily totals in the feedback database. It does not include identifiers, guesses, files, code or arbitrary URLs in these requests. Hosting infrastructure may independently process request metadata. The public write endpoint has no public results view.
 
